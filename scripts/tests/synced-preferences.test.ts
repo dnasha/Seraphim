@@ -85,8 +85,7 @@ describe('sanitizeSyncedPreferences', () => {
       minVolume: 999,
       credibilityTiers: [1, 2, 3],
       timeRange: '1d',
-      // Unknown styles fall back to 'auto', which follows the app theme.
-      mapStyle: 'auto',
+      mapStyle: 'standard',
     });
   });
 });

@@ -9,7 +9,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { MAP_STYLES } from './MapConstants';
-import { AUTO_MAP_STYLE } from './mapStylePreference';
 import { canUseMapStyle, hasFeature, type UserTier } from '@/lib/entitlements';
 import { GatedButton } from '@/components/ui/FeatureGate';
 import TierBadge from '@/components/ui/TierBadge';
@@ -17,7 +16,6 @@ import MapSwitch from './MapSwitch';
 import styles from './MapSettings.module.css';
 
 interface MapSettingsProps {
-    /** The stored preference: 'auto' or an explicit style key. */
     mapStyle: string;
     onStyleChange: (style: string) => void;
     forceIndividualPins: boolean;
@@ -122,24 +120,6 @@ const MapSettings: React.FC<MapSettingsProps> = ({
                     <div className={styles.settingsSection} role="group" aria-labelledby="map-settings-style-label">
                         <div id="map-settings-style-label" className={styles.settingsLabel}>Map Style</div>
                         <div className={styles.settingsStyleGrid}>
-                            <button
-                                type="button"
-                                className={`${styles.settingsStyleBtn}${mapStyle === AUTO_MAP_STYLE ? ` ${styles.settingsStyleBtnActive}` : ''}`}
-                                onClick={() => onStyleChange(AUTO_MAP_STYLE)}
-                                title="Follow the app theme: Standard in light mode, Dark in dark mode"
-                                aria-pressed={mapStyle === AUTO_MAP_STYLE}
-                            >
-                                <span className={`${styles.previewImgWrapper} ${styles.previewSplit}`} aria-hidden="true">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={PREVIEW_IMAGES.standard} alt="" className={styles.previewImg} />
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={PREVIEW_IMAGES.dark} alt="" className={styles.previewImg} />
-                                </span>
-                                <span className={styles.previewLabel}>
-                                    Auto
-                                    <span className={styles.previewHint}>Follows theme</span>
-                                </span>
-                            </button>
                             {Object.entries(MAP_STYLES).map(([key, style]) => {
                                 const previewImg = PREVIEW_IMAGES[key] || '/map_previews/Default.webp';
                                 const requiredTier = key === 'standard' || key === 'dark' ? 'free' : 'pro';

@@ -137,12 +137,6 @@
   background: var(--border);
 }
 
-/* "Auto" shows the light and dark styles side by side. */
-.previewSplit {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
 .previewImg {
   display: block;
   width: 100%;
@@ -163,13 +157,6 @@
   transition: color 0.15s ease;
   text-align: center;
   width: 100%;
-}
-
-.previewHint {
-  width: 100%;
-  font-size: var(--text-xs);
-  font-weight: 400;
-  color: var(--text-muted);
 }
 
 @media (hover: hover) {

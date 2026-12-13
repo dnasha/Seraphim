@@ -5,9 +5,8 @@ minimum reports, credibility) and the custom date picker.
 
 One chip language for every row:
 - inactive: outline on the surface, readable secondary text;
-- active: accent tint, accent border and primary text (>= 4.5:1 in both themes);
-- the row's own colour (category, source brand, credibility tier) appears only
-  on the leading icon, never as the fill behind text.
+- active: filled with the row's colour (--chip-fill, accent by default) and
+  white text; fills use dark enough shades for >= 4.5:1 contrast.
 */
 
 .filterBar {
@@ -122,18 +121,22 @@ One chip language for every row:
 
 .chipActive,
 .timeToggle.timeToggleActive {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  color: var(--text-primary);
-  font-weight: var(--weight-semibold);
+  background: var(--chip-fill, var(--accent));
+  border-color: var(--chip-fill, var(--accent));
+  color: var(--chip-fill-fg, #ffffff);
+}
+
+/* On a filled chip the icon takes the text colour. */
+.chipActive .chipIconTinted,
+:global([data-theme="dark"]) .chipActive .chipIconTinted {
+  color: inherit;
 }
 
 @media (hover: hover) {
   .chipActive:hover {
-    background: color-mix(in srgb, var(--accent) 20%, var(--surface));
-    border-color: var(--accent-hover);
-    color: var(--text-primary);
+    background: color-mix(in srgb, var(--chip-fill, var(--accent)) 88%, #000);
+    border-color: color-mix(in srgb, var(--chip-fill, var(--accent)) 88%, #000);
+    color: var(--chip-fill-fg, #ffffff);
   }
 }
 
@@ -347,10 +350,9 @@ One chip language for every row:
 }
 
 .customVolumeContainerActive {
-  background: var(--accent-tint);
+  background: var(--accent);
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  color: var(--text-primary);
+  color: #ffffff;
 }
 
 .customVolumeInput {

@@ -660,13 +660,29 @@ Includes card expansion details and responsive mobile layouts.
   line-height: 1.5;
 }
 
+/* A calm secondary button: surface fill with accent text, sized to its label. */
 .guestCtaButton {
-  composes: action primary from "./UpgradeActions.module.css";
-  width: 100%;
+  composes: action from "./UpgradeActions.module.css";
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  color: var(--accent-text);
 }
 
 @media (hover: hover) {
-  .guestCtaButton:hover { background: var(--upgrade-accent-hover); }
+  .guestCtaButton:not(:disabled):hover {
+    background: var(--surface);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+}
+
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
+  .guestCtaButton {
+    min-height: 44px;
+  }
 }
 
 

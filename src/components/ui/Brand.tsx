@@ -19,9 +19,19 @@ interface BrandProps {
   markOnly?: boolean;
 }
 
-export function BrandMark({ className }: { className?: string }) {
+/**
+ * `padded` keeps the artwork's original 200x200 frame (built-in breathing room,
+ * as the sidebar header expects); the default crops tight for inline lockups.
+ */
+export function BrandMark({ className, padded = false }: { className?: string; padded?: boolean }) {
   return (
-    <svg className={className} viewBox="35 5 130 190" fill="none" aria-hidden="true" focusable="false">
+    <svg
+      className={className}
+      viewBox={padded ? '0 0 200 200' : '35 5 130 190'}
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
       <path fill="currentColor" d="M100 110.528L125 83.5281H75L100 110.528Z" />
       <path
         stroke="currentColor"

@@ -31,7 +31,7 @@
     box-shadow: var(--modal-shadow);
     width: 100%;
     max-width: 400px;
-    padding: var(--space-3xl) var(--space-2xl) var(--space-xl);
+    padding: var(--space-2xl) var(--space-2xl) var(--space-lg);
     animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     overflow-y: auto;
     max-height: 90vh;
@@ -75,7 +75,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: var(--space-xl);
+    margin-bottom: var(--space-lg);
     user-select: none;
     -webkit-user-select: none;
 }
@@ -96,7 +96,7 @@
     background: var(--surface-alt);
     border-radius: var(--radius-md);
     padding: var(--space-3xs);
-    margin-bottom: var(--space-lg);
+    margin-bottom: var(--space-md);
 }
 
 .tab {
@@ -130,21 +130,22 @@
     outline-offset: -2px;
 }
 
-/* OAuth Buttons */
+/* OAuth Buttons: one row of three, so the whole form fits without scrolling. */
 .oauthSection {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-xs);
-    margin-bottom: var(--space-lg);
 }
 
 .oauthBtn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
     width: 100%;
-    padding: var(--space-sm) var(--space-lg);
+    min-width: 0;
+    padding: var(--space-xs) var(--space-sm);
+    white-space: nowrap;
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
     border: 1px solid var(--border);
@@ -204,7 +205,7 @@
 .divider {
     display: flex;
     align-items: center;
-    margin: var(--space-lg) 0;
+    margin: var(--space-md) 0;
     gap: var(--space-md);
     user-select: none;
     -webkit-user-select: none;
@@ -231,7 +232,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
-    margin-bottom: var(--space-lg);
+    margin-bottom: var(--space-md);
 }
 
 .input {
@@ -310,7 +311,7 @@
     position: relative;
     display: flex;
     justify-content: center;
-    margin: var(--space-xs) 0;
+    margin: 0;
     min-height: 65px; /* Turnstile height; prevents layout shift while it loads */
     user-select: none;
     -webkit-user-select: none;
@@ -459,7 +460,7 @@
     text-align: center;
     font-size: var(--text-xs);
     color: var(--text-muted);
-    margin-top: var(--space-xs);
+    margin-top: var(--space-2xs);
     line-height: 1.4;
     user-select: none;
     -webkit-user-select: none;
@@ -468,18 +469,76 @@
 /* Responsive */
 @media (max-width: 480px) {
     .modal {
-        padding: var(--space-xl) var(--space-lg) var(--space-lg);
+        padding: var(--space-xl) var(--space-lg) var(--space-md);
         max-width: 100%;
     }
 
+    .oauthBtn {
+        gap: var(--space-2xs);
+        padding-inline: var(--space-2xs);
+    }
+}
+
+/* Short screens (small phones, landscape): trim the vertical rhythm further. */
+@media (max-height: 700px) {
+    .overlay {
+        padding: var(--space-sm);
+    }
+
+    .modal {
+        max-height: calc(100dvh - 2 * var(--space-sm));
+        padding-top: var(--space-lg);
+    }
+
+    .logoSection {
+        margin-bottom: var(--space-md);
+    }
+
+    .divider {
+        margin: var(--space-sm) 0;
+    }
+
+    .form {
+        gap: var(--space-xs);
+    }
+
+    .guestBtn {
+        min-height: 40px;
+    }
+}
+
+/* Very short phones (e.g. 320x568): the tabs already say what this is, so the
+   subtitle steps aside and controls tighten slightly to keep everything on screen. */
+@media (max-height: 620px) {
+    .logoSubtitle {
+        display: none;
+    }
+
+    .logoSection {
+        margin-bottom: var(--space-sm);
+    }
+
+    .tab {
+        min-height: 32px;
+    }
+
+    .input,
+    .oauthBtn,
+    .submitBtn {
+        min-height: 40px;
+    }
+
+    .footerLinks {
+        margin-top: var(--space-sm);
+    }
 }
 
 .footerLinks {
     text-align: center;
     font-size: var(--text-xs);
     color: var(--text-muted);
-    margin-top: var(--space-lg);
-    line-height: 1.6;
+    margin-top: var(--space-md);
+    line-height: 1.5;
     border-top: 1px solid var(--border);
     padding-top: var(--space-sm);
     user-select: none;

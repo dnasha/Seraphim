@@ -6,9 +6,13 @@
  *
  * Visibility is broadcast on `${PRIVACY_CONSENT_EVENT}:banner` (detail: boolean)
  * so other bottom-docked prompts (PWA install) can wait until it is resolved.
+ *
+ * Dismissing the banner (close button, tapping elsewhere, Escape) records the
+ * privacy-preserving choice, "Essential only".
  */
 
-import React, { useState, useEffect, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import { LuX } from 'react-icons/lu';
 import { useAuthModalState } from '@/hooks/useAuthModalState';
 import {
     getPrivacyConsent,
@@ -30,6 +34,7 @@ function readConsentSafely() {
 const CookieConsent: React.FC = () => {
     const [showAuthModal] = useAuthModalState();
     const [isVisible, setIsVisible] = useState(false);
+    const containerRef = useRef<HTMLDivElement>(null);
 
     /**
      * useSyncExternalStore acts as a hydration guard.
@@ -74,16 +79,40 @@ const CookieConsent: React.FC = () => {
         setIsVisible(false);
     };
 
+    // Tapping anywhere outside the banner, or Escape, settles on essential only.
+    useEffect(() => {
+        if (!isVisible) return;
+        const dismiss = () => {
+            setPrivacyConsent('essential');
+            setIsVisible(false);
+        };
+        const onPointerDown = (event: PointerEvent) => {
+            if (containerRef.current?.contains(event.target as Node)) return;
+            dismiss();
+        };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') dismiss();
+        };
+        document.addEventListener('pointerdown', onPointerDown, true);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown, true);
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [isVisible]);
+
     if (!mounted || !isVisible) return null;
 
     return (
-        <div className={styles.container} role="region" aria-labelledby="privacy-consent-title">
-            <div className={styles.content}>
-                <h2 id="privacy-consent-title" className={styles.title}>Privacy &amp; cookies</h2>
-                <p className={styles.description}>
-                    We use essential storage to run Seraphim. With your permission, we also collect optional performance and usage metrics.
-                </p>
-            </div>
+        <div
+            ref={containerRef}
+            className={styles.container}
+            role="region"
+            aria-label="Privacy and cookies"
+        >
+            <p className={styles.description}>
+                We use essential storage to run Seraphim. Optional usage metrics help us improve it.
+            </p>
             <div className={styles.actions}>
                 <button
                     type="button"
@@ -100,9 +129,18 @@ const CookieConsent: React.FC = () => {
                     aria-label="Allow optional performance and product-usage metrics"
                     title="Allow optional performance and product-usage metrics"
                 >
-                    Allow optional metrics
+                    Allow metrics
                 </button>
             </div>
+            <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={handleDecline}
+                aria-label="Close and use essential storage only"
+                title="Close (essential only)"
+            >
+                <LuX aria-hidden="true" />
+            </button>
         </div>
     );
 };

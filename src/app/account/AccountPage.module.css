@@ -615,9 +615,15 @@ details[open] > .settingSummary .chevron {
 }
 
 @media (max-width: 420px) {
+  /* Badge stays top-right, level with the name; the text column wraps instead. */
   .profileSection {
     align-items: flex-start;
-    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .profileSection > :last-child {
+    flex-shrink: 0;
+    margin-top: 2px;
   }
 
   .profileRow {

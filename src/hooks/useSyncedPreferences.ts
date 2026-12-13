@@ -11,7 +11,7 @@ export const DEFAULT_CATEGORY_FILTERS = ['all'];
 const ALLOWED_SOURCES = new Set(DEFAULT_SOURCE_FILTERS);
 const ALLOWED_CATEGORIES = new Set(['all', 'world', 'crisis', 'nation', 'business', 'technology', 'science', 'health']);
 const ALLOWED_TIME_RANGES = new Set(['1d', '3d', '1w', '1m', 'custom']);
-const ALLOWED_MAP_STYLES = new Set(['auto', 'standard', 'dark', 'black', 'light', 'satellite', 'topographic']);
+const ALLOWED_MAP_STYLES = new Set(['standard', 'dark', 'black', 'light', 'satellite', 'topographic']);
 const ALLOWED_OVERLAYS = new Set(['usgs', 'noaa', 'eonet', 'fires', 'radiation', 'aqi', 'flights', 'iss']);
 
 /**
@@ -40,7 +40,6 @@ export interface SyncedPreferences extends PwaDismissal {
   animatedEffects: boolean;
   sidebarOpen: boolean;
   theme: 'light' | 'dark';
-  /** 'auto' follows the theme; any other value is an explicit style choice. */
   mapStyle: string;
   overlays: Record<string, boolean>;
   forceIndividualPins: boolean;
@@ -61,7 +60,7 @@ export const DEFAULT_SYNCED_PREFERENCES: SyncedPreferences = {
   animatedEffects: !prefersReducedMotion(),
   sidebarOpen: true,
   theme: 'light',
-  mapStyle: 'auto',
+  mapStyle: 'standard',
   overlays: Object.fromEntries([...ALLOWED_OVERLAYS].map((key) => [key, false])),
   forceIndividualPins: false,
   mutedClusters: false,
@@ -111,7 +110,7 @@ export function sanitizeSyncedPreferences(value: unknown): SyncedPreferences {
     animatedEffects: typeof raw.animatedEffects === 'boolean' ? raw.animatedEffects : !prefersReducedMotion(),
     sidebarOpen: raw.sidebarOpen !== false,
     theme: raw.theme === 'dark' ? 'dark' : 'light',
-    mapStyle: typeof raw.mapStyle === 'string' && ALLOWED_MAP_STYLES.has(raw.mapStyle) ? raw.mapStyle : 'auto',
+    mapStyle: typeof raw.mapStyle === 'string' && ALLOWED_MAP_STYLES.has(raw.mapStyle) ? raw.mapStyle : 'standard',
     overlays,
     forceIndividualPins: raw.forceIndividualPins === true,
     mutedClusters: raw.mutedClusters === true,

@@ -4,7 +4,7 @@ import PublicPageHeader from '@/components/ui/PublicPageHeader';
 import styles from './not-found.module.css';
 
 export const metadata: Metadata = {
-  title: 'Page not found',
+  title: '404: Page not found',
 };
 
 export default function NotFound() {
@@ -12,8 +12,7 @@ export default function NotFound() {
     <div className={styles.pageWrapper}>
       <PublicPageHeader />
       <main className={styles.content}>
-        <span className={styles.eyebrow}>Error 404</span>
-        <h1>Page not found</h1>
+        <h1>404: Page not found</h1>
         <p>This page doesn&rsquo;t exist or may have moved. The live map is a good place to start again.</p>
         <div className={styles.actions}>
           <Link href="/" className={styles.primary} title="Open the live intelligence map">

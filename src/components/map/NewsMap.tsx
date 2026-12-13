@@ -37,7 +37,6 @@ import {
 import MapSettings from "./MapSettings";
 import MapActionTools from "./MapActionTools";
 import { isCompactViewport, useCompactViewport, useDismiss, type MapPanel } from "./mapPanels";
-import { AUTO_MAP_STYLE, resolveMapStyle } from "./mapStylePreference";
 import UpgradeButton from "./UpgradeButton";
 import StateNotice from "@/components/ui/StateNotice";
 import styles from "./NewsMap.module.css";
@@ -178,10 +177,11 @@ export default function NewsMap({
   });
   const [forceIndividualPins, setForceIndividualPins] = useState(false);
   const [mutedClusters, setMutedClusters] = useState(false);
-  // 'auto' follows the theme (Standard in light, Dark in dark); any other
-  // value is an explicit choice that is kept regardless of theme.
-  const [stylePreference, setStylePreference] = useState<string>(AUTO_MAP_STYLE);
-  const currentStyle = resolveMapStyle(stylePreference, isDarkMode);
+  // Starts on the theme's own style. The theme toggle swaps Standard/Dark;
+  // any style picked in Settings is kept until the theme next changes.
+  const [currentStyle, setCurrentStyle] = useState<string>(
+    isDarkMode ? "dark" : "standard",
+  );
   const [overlays, setOverlays] = useState<Record<string, boolean>>({
     usgs: false,
     noaa: false,
@@ -229,19 +229,22 @@ export default function NewsMap({
     }
     if (!preferenceOwnerId || !syncedPreferences || appliedPreferencesForRef.current === preferenceOwnerId) return;
     appliedPreferencesForRef.current = preferenceOwnerId;
+    // A saved Standard/Dark is "the theme's style": match the current theme on load.
     const storedStyle = syncedPreferences.mapStyle;
-    const allowedStyle = storedStyle !== AUTO_MAP_STYLE && canUseMapStyle(userTier, storedStyle)
+    const themeStyle = isDarkMode ? 'dark' : 'standard';
+    const followsTheme = storedStyle === 'standard' || storedStyle === 'dark';
+    const allowedStyle = !followsTheme && canUseMapStyle(userTier, storedStyle)
       ? storedStyle
-      : AUTO_MAP_STYLE;
+      : themeStyle;
     const allowedOverlays = Object.fromEntries(
       Object.entries(syncedPreferences.overlays).map(([key, active]) => [key, active && canUseOverlay(userTier, key)]),
     );
-    setStylePreference(allowedStyle);
+    setCurrentStyle(allowedStyle);
     setOverlays((current) => ({ ...current, ...allowedOverlays }));
     setForceIndividualPins(hasFeature(userTier, 'individualPins') && syncedPreferences.forceIndividualPins);
     setMutedClusters(syncedPreferences.mutedClusters);
     setIsGlobe(hasFeature(userTier, 'globe') && syncedPreferences.globe);
-  }, [preferenceOwnerId, syncedPreferences, userTier]);
+  }, [preferenceOwnerId, syncedPreferences, userTier, isDarkMode]);
 
   useEffect(() => {
     mapReadyRef.current = mapReady;
@@ -327,6 +330,21 @@ export default function NewsMap({
       pulse.dispose();
     };
   }, [mapReady, animatedEffects]);
+
+  // One-way link: toggling the app theme swaps the map to its light or dark
+  // style. Picking a map style never changes the theme.
+  const prevIsDarkModeRef = useRef(isDarkMode);
+  useEffect(() => {
+    if (prevIsDarkModeRef.current === isDarkMode) return;
+    prevIsDarkModeRef.current = isDarkMode;
+    const nextStyle = isDarkMode ? 'dark' : 'standard';
+    const frame = requestAnimationFrame(() => {
+      if (currentStyleRef.current !== nextStyle) setIsChangingStyle(true);
+      setCurrentStyle(nextStyle);
+      onSyncedPreferencesChange?.({ mapStyle: nextStyle });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isDarkMode, onSyncedPreferencesChange]);
 
   const selectedJitterId = useMemo(
     () => selectedJitterAnchor(items, selectedItemId),
@@ -1189,10 +1207,10 @@ export default function NewsMap({
       {!mapError && (
         <>
           <MapSettings
-            mapStyle={stylePreference}
+            mapStyle={currentStyle}
             onStyleChange={(style) => {
-              if (resolveMapStyle(style, isDarkMode) !== currentStyle) setIsChangingStyle(true);
-              setStylePreference(style);
+              if (style !== currentStyle) setIsChangingStyle(true);
+              setCurrentStyle(style);
               onSyncedPreferencesChange?.({ mapStyle: style });
             }}
             forceIndividualPins={forceIndividualPins}

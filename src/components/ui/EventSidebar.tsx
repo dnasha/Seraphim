@@ -361,7 +361,7 @@ export default function EventSidebar({
             className={styles.logoLink}
             title="Return to the live intelligence map"
           >
-            <BrandMark className={styles.sidebarLogoImg} />
+            <BrandMark className={styles.sidebarLogoImg} padded />
             <div className={styles.logoTextWrapper}>
               <h1>Seraphim</h1>
               {!tierLoading && <TierBadge tier={userTier} />}

@@ -306,6 +306,7 @@ export default function FilterBar({
                                 featureDescription="Focus the map and story list on the categories you follow."
                                 title={`${isActive ? 'Remove' : 'Apply'} the ${cat.label.toLowerCase()} category filter`}
                                 style={{
+                                    '--chip-fill': CATEGORY_TEXT_COLORS[cat.value] || CATEGORY_TEXT_COLORS.general,
                                     '--chip-icon-light': CATEGORY_TEXT_COLORS[cat.value] || CATEGORY_TEXT_COLORS.general,
                                     '--chip-icon-dark': CATEGORY_COLORS[cat.value] || CATEGORY_COLORS.general,
                                 } as React.CSSProperties}
@@ -440,6 +441,8 @@ export default function FilterBar({
                                 title={`${isActive ? 'Hide' : 'Show'} stories from ${option.label}`}
                                 style={{
                                     // X's brand black disappears on dark surfaces; follow the text colour there.
+                                    '--chip-fill': option.bg,
+                                    '--chip-fill-fg': option.color,
                                     '--chip-icon-light': option.bg,
                                     '--chip-icon-dark': option.value === 'x' ? 'var(--text-primary)' : option.bg,
                                 } as React.CSSProperties}
@@ -519,6 +522,7 @@ export default function FilterBar({
                                 featureDescription="Filter coverage by source credibility to focus your investigation on the reporting you want to see."
                                 title={`${isActive ? 'Exclude' : 'Include'} ${opt.label.toLowerCase()} sources`}
                                 style={{
+                                    '--chip-fill': opt.color,
                                     '--chip-icon-light': opt.color,
                                     '--chip-icon-dark': opt.color,
                                 } as React.CSSProperties}
