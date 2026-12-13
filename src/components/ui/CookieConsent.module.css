@@ -1,7 +1,7 @@
 /*
  * A slim, low-key consent bar. Desktop: one row, bottom-centre, clear of the
  * bottom-right map tools. Compact/mobile: full width above the tab bar.
- * Closing it, tapping elsewhere or pressing Escape counts as "Essential only".
+ * Closing it, tapping elsewhere or pressing Escape counts as "Necessary only".
  */
 .container {
   position: fixed;
@@ -46,6 +46,19 @@
   color: var(--text-secondary);
 }
 
+.policyLink {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .policyLink:hover {
+    color: var(--text-primary);
+  }
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -71,7 +84,7 @@
   padding: var(--space-2xs) var(--space-md);
 }
 
-/* Neither choice shouts: a soft tint for metrics, a plain text button for essential. */
+/* Neither choice shouts: a soft tint for metrics, a plain text button for necessary-only. */
 .acceptBtn {
   background: var(--accent-tint);
   color: var(--accent-text);

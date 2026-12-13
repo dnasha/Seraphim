@@ -8,10 +8,11 @@
  * so other bottom-docked prompts (PWA install) can wait until it is resolved.
  *
  * Dismissing the banner (close button, tapping elsewhere, Escape) records the
- * privacy-preserving choice, "Essential only".
+ * privacy-preserving choice, "Necessary only".
  */
 
 import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { LuX } from 'react-icons/lu';
 import { useAuthModalState } from '@/hooks/useAuthModalState';
 import {
@@ -79,7 +80,7 @@ const CookieConsent: React.FC = () => {
         setIsVisible(false);
     };
 
-    // Tapping anywhere outside the banner, or Escape, settles on essential only.
+    // Tapping anywhere outside the banner, or Escape, settles on necessary only.
     useEffect(() => {
         if (!isVisible) return;
         const dismiss = () => {
@@ -111,33 +112,41 @@ const CookieConsent: React.FC = () => {
             aria-label="Privacy and cookies"
         >
             <p className={styles.description}>
-                We use essential storage to run Seraphim. Optional usage metrics help us improve it.
+                We use cookies to keep Seraphim working. With your OK, we&rsquo;d also like to collect
+                usage analytics to help improve it.{' '}
+                <Link
+                    href="/privacy#cookies-and-local-storage"
+                    className={styles.policyLink}
+                    prefetch={false}
+                    title="Read how Seraphim uses cookies"
+                >
+                    Privacy policy
+                </Link>
             </p>
             <div className={styles.actions}>
                 <button
                     type="button"
                     className={styles.declineBtn}
                     onClick={handleDecline}
-                    title="Use essential storage only and decline optional metrics"
+                    title="Use only the cookies Seraphim needs to work"
                 >
-                    Essential only
+                    Necessary only
                 </button>
                 <button
                     type="button"
                     className={styles.acceptBtn}
                     onClick={handleAccept}
-                    aria-label="Allow optional performance and product-usage metrics"
-                    title="Allow optional performance and product-usage metrics"
+                    title="Allow usage analytics as well as necessary cookies"
                 >
-                    Allow metrics
+                    Accept all
                 </button>
             </div>
             <button
                 type="button"
                 className={styles.closeBtn}
                 onClick={handleDecline}
-                aria-label="Close and use essential storage only"
-                title="Close (essential only)"
+                aria-label="Close and use necessary cookies only"
+                title="Close (necessary cookies only)"
             >
                 <LuX aria-hidden="true" />
             </button>
