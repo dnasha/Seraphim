@@ -624,11 +624,12 @@ Includes card expansion details and responsive mobile layouts.
 }
 
 /* Guest CTA Card */
-/* Guest CTA: a quiet tint (no border, no shadow) so it doesn't dominate the list. */
+/* Guest CTA: a plain card like the stories around it, so it doesn't dominate the list. */
 .guestCtaCard {
   margin: 6px 10px 8px 4px;
   padding: var(--space-md);
-  background: var(--accent-tint);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
@@ -636,27 +637,11 @@ Includes card expansion details and responsive mobile layouts.
   direction: ltr;
 }
 
-.guestCtaIcon {
-  color: var(--accent-text);
-  flex-shrink: 0;
-}
-
-.guestCtaContent h2 {
-  margin: 0 0 var(--space-2xs);
-  font-family: var(--font-ui);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
 .guestCtaContent p {
   margin: 0;
   font-family: var(--font-ui);
   font-size: var(--text-sm);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   line-height: 1.5;
 }
 

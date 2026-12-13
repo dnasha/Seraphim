@@ -146,7 +146,7 @@ describe('AuthModal backdrop dismissal', () => {
         render(<AuthModal />);
         const dialog = screen.getByRole('dialog', { name: 'Sign in or create an account' });
         const backdrop = dialog.parentElement as HTMLElement;
-        const selectableText = screen.getByText('Real-time global intelligence');
+        const selectableText = screen.getByText(/By continuing, you agree to our/);
 
         firePointer(selectableText, 'pointerdown', { pointerId: 2, clientX: 180, clientY: 160 });
         firePointer(backdrop, 'pointerup', { pointerId: 2, clientX: 20, clientY: 160 });

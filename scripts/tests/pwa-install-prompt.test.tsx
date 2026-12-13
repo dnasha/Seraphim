@@ -104,7 +104,7 @@ describe('PWA install dismissal', () => {
     render(<PWAInstallPrompt {...props} />);
     const event = installEvent(outcome);
     act(() => vi.advanceTimersByTime(5000));
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Install Now' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Install' })); });
     expect(event.prompt).toHaveBeenCalledOnce();
     expect(screen.queryByRole('region')).toBeNull();
     expect(readPwaDismissal(null).pwaDismissCount).toBe(outcome === 'dismissed' ? 1 : 0);
@@ -114,7 +114,7 @@ describe('PWA install dismissal', () => {
     vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('iPhone Safari');
     render(<PWAInstallPrompt {...props} />);
     act(() => vi.advanceTimersByTime(6000));
-    fireEvent.click(screen.getByRole('button', { name: 'Install Now' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }));
     expect(readPwaDismissal(null).pwaDismissCount).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: button }));
     expect(readPwaDismissal(null).pwaDismissCount).toBe(1);

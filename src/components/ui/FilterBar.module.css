@@ -5,8 +5,8 @@ minimum reports, credibility) and the custom date picker.
 
 One chip language for every row:
 - inactive: outline on the surface, readable secondary text;
-- active: filled with the row's colour (--chip-fill, accent by default) and
-  white text; fills use dark enough shades for >= 4.5:1 contrast.
+- active: filled with the row's own vivid colour (--chip-fill, accent by
+  default) and white semibold text.
 */
 
 .filterBar {
@@ -124,6 +124,7 @@ One chip language for every row:
   background: var(--chip-fill, var(--accent));
   border-color: var(--chip-fill, var(--accent));
   color: var(--chip-fill-fg, #ffffff);
+  font-weight: var(--weight-semibold);
 }
 
 /* On a filled chip the icon takes the text colour. */

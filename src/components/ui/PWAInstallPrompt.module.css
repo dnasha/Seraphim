@@ -58,18 +58,11 @@
 }
 
 .pwaTextWrapper h2 {
-  margin: 0 0 6px 0;
+  margin: 0;
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   letter-spacing: -0.01em;
   color: var(--text-primary);
-}
-
-.pwaTextWrapper p {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--text-muted);
 }
 
 .pwaActions {
@@ -169,13 +162,6 @@
   align-items: center;
   justify-content: center;
   transition: background 0.15s, color 0.15s;
-}
-
-.iosSub {
-  margin: 0 0 var(--space-lg) 0;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--text-muted);
 }
 
 .iosSteps {

@@ -81,12 +81,6 @@ export default function UpgradePrompt({ id, requiredTier, featureName, featureDe
         </div>
         <h2 id={`${id}-title`}>{featureName}</h2>
         <p id={`${id}-description`} className={styles.description}>{featureDescription}</p>
-        <p className={styles.accessNote}>
-          {isFree ? 'Included with a free account. No card needed.'
-            : requiredTier === 'pro' ? 'Included in Pro, Analyst, and Angel.'
-              : requiredTier === 'analyst' ? 'Included in Analyst and Angel.'
-                : 'Included with an Angel membership.'}
-        </p>
         <div className={styles.actions}>
           {isFree ? <button type="button" className={`${actions.action} ${actions.primary}`} title="Create a free Seraphim account" onClick={() => {
             onDismiss();

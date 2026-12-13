@@ -306,7 +306,7 @@ export default function FilterBar({
                                 featureDescription="Focus the map and story list on the categories you follow."
                                 title={`${isActive ? 'Remove' : 'Apply'} the ${cat.label.toLowerCase()} category filter`}
                                 style={{
-                                    '--chip-fill': CATEGORY_TEXT_COLORS[cat.value] || CATEGORY_TEXT_COLORS.general,
+                                    '--chip-fill': CATEGORY_COLORS[cat.value] || CATEGORY_COLORS.general,
                                     '--chip-icon-light': CATEGORY_TEXT_COLORS[cat.value] || CATEGORY_TEXT_COLORS.general,
                                     '--chip-icon-dark': CATEGORY_COLORS[cat.value] || CATEGORY_COLORS.general,
                                 } as React.CSSProperties}

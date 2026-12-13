@@ -586,29 +586,14 @@ export default function EventSidebar({
             context={{ header: disabled ? (
                   <div className={styles.guestCtaCard}>
                     <div className={styles.guestCtaContent}>
-                      <h2>
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="currentColor"
-                          className={styles.guestCtaIcon}
-                          aria-hidden="true"
-                        >
-                          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
-                        </svg>
-                        You&rsquo;re browsing as a guest
-                      </h2>
                       <p>
-                        You are currently limited to the top 10 stories in view.
-                        Create a <strong>free</strong> account to access up to
-                        50 real-time stories per view, live filters,
-                        customization, and annotation tools.
+                        A <strong>free</strong> account shows 50 stories per view
+                        and unlocks filters and drawing tools.
                       </p>
                     </div>
                     <button
                       className={styles.guestCtaButton}
-                      onClick={() => setAuthModalOpen(true, { initialTab: 'signup', returnTo: currentReturnPath(), subtitle: 'Create a free account for more stories and map tools' })}
+                      onClick={() => setAuthModalOpen(true, { initialTab: 'signup', returnTo: currentReturnPath() })}
                       title="Create a free account to unlock filters and more events"
                     >
                       Create free account

@@ -2,12 +2,10 @@ import Link from "next/link";
 import {
   LuCoffee,
   LuFiles,
-  LuHeart,
   LuKeyboard,
   LuMail,
   LuMap,
   LuSlidersHorizontal,
-  LuUsers,
 } from "react-icons/lu";
 import { FaGithub, FaYoutube, FaDiscord } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
@@ -21,6 +19,12 @@ const CREDIBILITY_LEGEND = [
   { tier: 3, label: "Unverified", description: "(dashed circle): not yet rated, so check other reports." },
 ] as const;
 
+const CONTACT_EMAILS = [
+  { label: "Support", email: "support@seraphi.me", title: "Email Seraphim support" },
+  { label: "Feedback", email: "feedback@seraphi.me", title: "Email product feedback to Seraphim" },
+  { label: "Legal", email: "legal@seraphi.me", title: "Email the Seraphim legal contact" },
+] as const;
+
 const SOCIAL_LINKS = [
   { href: "https://x.com/seraphimosint", label: "Follow Seraphim on X", Icon: FaXTwitter },
   { href: "https://www.youtube.com/@seraphimosint", label: "Subscribe to Seraphim on YouTube", Icon: FaYoutube },
@@ -32,21 +36,13 @@ export default function HelpPage() {
     <div className={styles.pageWrapper}>
       <PublicPageHeader />
       <main className={styles.container}>
-        <section className={styles.hero} aria-labelledby="help-title">
-          <span className={styles.eyebrow}>Help &amp; info</span>
-          <h1 id="help-title">Welcome to Seraphim</h1>
-          <p>
-            A real-time map of world news. We gather headlines from around the
-            globe, work out where each story happens and plot it on an
-            interactive map.
-          </p>
-        </section>
+        <h1 className="visually-hidden">Help</h1>
 
         <section className={styles.section} aria-labelledby="help-map">
-          <h2 id="help-map" className={styles.sectionTitle}>
-            <LuMap aria-hidden="true" />
-            How to read the map
-          </h2>
+          <div className={styles.sectionHeading}>
+            <LuMap size={18} aria-hidden="true" />
+            <h2 id="help-map" className={styles.sectionTitle}>How to read the map</h2>
+          </div>
 
           <dl className={styles.legend}>
             <div className={styles.legendRow}>
@@ -59,10 +55,10 @@ export default function HelpPage() {
                 Clusters
               </dt>
               <dd>
-                The number in a circle is how many stories are in that area.
-                Bigger, deeper red circles hold more stories. Select a cluster
-                to zoom in. &ldquo;Muted clusters&rdquo; in map settings shows
-                them smaller and grey.
+                The number is how many stories are in that area; bigger, deeper
+                red circles hold more. Select a cluster to zoom in.
+                &ldquo;Muted clusters&rdquo; in map settings shows them smaller
+                and grey.
               </dd>
             </div>
 
@@ -90,8 +86,8 @@ export default function HelpPage() {
                 Report count
               </dt>
               <dd>
-                How many reports cover the same story. More reports from
-                different outlets means the story is better corroborated.
+                Reports covering the same story. More reports from different
+                outlets means better corroboration.
               </dd>
             </div>
 
@@ -101,9 +97,8 @@ export default function HelpPage() {
                 Filters
               </dt>
               <dd>
-                Narrow the map by category, time window, source, minimum
-                number of reports and credibility. Some filters need a free
-                account or a paid plan.
+                Narrow by category, time window, source, minimum reports and
+                credibility. Some filters need a free account or a paid plan.
               </dd>
             </div>
 
@@ -113,103 +108,63 @@ export default function HelpPage() {
                 Keyboard
               </dt>
               <dd>
-                Press <kbd>Esc</kbd> to close an open map panel or dialog.
+                <kbd>Esc</kbd> closes an open map panel or dialog.
               </dd>
             </div>
           </dl>
-        </section>
-
-        <section className={styles.section} aria-labelledby="help-support">
-          <h2 id="help-support" className={styles.sectionTitle}>
-            <LuHeart aria-hidden="true" />
-            Support Seraphim
-          </h2>
-          <p className={styles.text}>
-            Seraphim is actively developed and maintained. If you find it
-            useful, consider supporting its development.
-          </p>
-          <a
-            href="https://ko-fi.com/dnasha"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.kofiButton}
-            title="Support Seraphim development on Ko-fi"
-          >
-            <LuCoffee aria-hidden="true" />
-            Support on Ko-fi
-          </a>
-        </section>
-
-        <section className={styles.section} aria-labelledby="help-source">
-          <h2 id="help-source" className={styles.sectionTitle}>
-            <FaGithub aria-hidden="true" />
-            Open source
-          </h2>
-          <p className={styles.text}>
-            Seraphim is open source and contributors are welcome. Browse the
-            code, report issues or open a pull request on GitHub.
-          </p>
-          <a
-            href="https://github.com/dnasha/Seraphim"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.link}
-            title="Open the Seraphim source repository on GitHub"
-          >
-            github.com/dnasha/Seraphim
-          </a>
         </section>
 
         <section className={styles.section} aria-labelledby="help-contact">
-          <h2 id="help-contact" className={styles.sectionTitle}>
-            <LuMail aria-hidden="true" />
-            Contact us
-          </h2>
-          <p className={styles.text}>Need help or have feedback? Email us:</p>
-          <dl className={styles.contactList}>
-            <div>
-              <dt>Support</dt>
-              <dd>
-                <a href="mailto:support@seraphi.me" className={styles.link} title="Email Seraphim support">
-                  support@seraphi.me
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt>Feedback</dt>
-              <dd>
-                <a href="mailto:feedback@seraphi.me" className={styles.link} title="Email product feedback to Seraphim">
-                  feedback@seraphi.me
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt>Legal</dt>
-              <dd>
-                <a href="mailto:legal@seraphi.me" className={styles.link} title="Email the Seraphim legal contact">
-                  legal@seraphi.me
-                </a>
-              </dd>
-            </div>
-          </dl>
-        </section>
+          <div className={styles.sectionHeading}>
+            <LuMail size={18} aria-hidden="true" />
+            <h2 id="help-contact" className={styles.sectionTitle}>Contact</h2>
+          </div>
 
-        <section className={styles.section} aria-labelledby="help-community">
-          <h2 id="help-community" className={styles.sectionTitle}>
-            <LuUsers aria-hidden="true" />
-            Community &amp; socials
-          </h2>
-          <p className={styles.text}>
-            Join the community or follow along for updates.
-          </p>
-          <ul className={styles.socialGrid}>
+          <dl className={styles.contactList}>
+            {CONTACT_EMAILS.map(({ label, email, title }) => (
+              <div key={email}>
+                <dt>{label}</dt>
+                <dd>
+                  <a href={`mailto:${email}`} className={styles.link} title={title}>
+                    {email}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <ul className={styles.linkRow} aria-label="Support and community links">
+            <li>
+              <a
+                href="https://ko-fi.com/dnasha"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.linkBtn} ${styles.kofiBtn}`}
+                title="Support Seraphim development on Ko-fi"
+              >
+                <LuCoffee aria-hidden="true" />
+                Support on Ko-fi
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/dnasha/Seraphim"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.linkBtn}
+                title="Open the Seraphim source repository on GitHub"
+              >
+                <FaGithub aria-hidden="true" />
+                Source on GitHub
+              </a>
+            </li>
             {SOCIAL_LINKS.map(({ href, label, Icon }) => (
               <li key={href}>
                 <a
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={styles.socialBtn}
+                  className={`${styles.linkBtn} ${styles.iconBtn}`}
                   aria-label={label}
                   title={label}
                 >
@@ -220,13 +175,8 @@ export default function HelpPage() {
           </ul>
         </section>
 
-        <div className={styles.explorePrompt}>
-          <p>Ready to look around?</p>
-          <Link href="/" title="Explore the live map">Explore the live map <span aria-hidden="true">→</span></Link>
-        </div>
-
         <footer className={styles.footer}>
-          <span>&copy; {new Date().getFullYear()} Seraphim · A clearer view of the world.</span>
+          <span>&copy; {new Date().getFullYear()} Seraphim</span>
           <nav aria-label="Help page links">
             <Link href="/help" aria-current="page" title="Get help">Help</Link>
             <Link href="/pricing" title="Compare Seraphim plans">Pricing</Link>

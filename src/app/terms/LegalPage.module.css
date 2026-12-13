@@ -13,7 +13,7 @@
 .container {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 32px 28px 36px;
+  padding: 24px 28px 36px;
 }
 
 .documentTabs {
@@ -76,13 +76,6 @@
   overflow-y: auto;
   scrollbar-width: thin;
   padding: 4px 8px 4px 0;
-}
-
-.contentsTitle {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 14px 12px;
 }
 
 .contentsList {

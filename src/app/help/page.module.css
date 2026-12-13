@@ -1,97 +1,56 @@
-/* Help shares Pricing's visual language: display headline, quiet cards, monochrome actions. */
+/* Help follows the shared page pattern (Account / Legal): tinted page, plain cards, no hero. */
 .pageWrapper {
   height: 100vh;
   height: 100dvh;
   overflow-y: auto;
   overflow-x: hidden;
   width: 100%;
-  background: var(--surface);
+  background: var(--surface-alt);
   color: var(--text-primary);
 }
 
 .container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
   max-width: 760px;
   margin: 0 auto;
-  padding: 48px 28px max(28px, env(safe-area-inset-bottom));
-}
-
-.hero {
-  text-align: center;
-  margin-bottom: 36px;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--upgrade-ink);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.hero h1 {
-  margin: 12px auto;
-  font-family: var(--font-logo);
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.055em;
-  color: var(--text-primary);
-  text-wrap: balance;
-}
-
-.hero > p {
-  max-width: 540px;
-  margin: 0 auto;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  text-wrap: pretty;
+  padding: var(--space-2xl) 28px max(28px, env(safe-area-inset-bottom));
 }
 
 .section {
-  padding: 26px 24px;
-  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+  padding: var(--space-2xl);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
 
-.sectionTitle {
+/* Mirrors .sectionHeading / .sectionTitle in AccountPage.module.css. */
+.sectionHeading {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 12px;
-  font-family: var(--font-logo);
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+}
+
+.sectionHeading > svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.sectionTitle {
+  margin: 0;
   color: var(--text-primary);
-}
-
-.sectionTitle svg {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  color: var(--text-secondary);
-}
-
-.text {
-  margin: 0 0 14px;
-  color: var(--text-secondary);
-  font-size: var(--text-base);
-  line-height: 1.7;
-}
-
-.text:last-child {
-  margin-bottom: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .link {
   color: var(--accent-text);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
   text-underline-offset: 3px;
@@ -105,44 +64,48 @@
 
 .legendRow {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 8px 20px;
-  padding: 14px 0;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-sm) var(--space-xl);
+  padding: var(--space-md) 0;
   border-top: 1px solid var(--border);
 }
 
 .legendRow:first-child {
   border-top: none;
-  padding-top: 4px;
+  padding-top: 0;
+}
+
+.legendRow:last-child {
+  padding-bottom: 0;
 }
 
 .legendKey {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-sm);
   color: var(--text-primary);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
 .legendKey > svg {
-  width: 18px;
-  height: 18px;
-  color: var(--text-secondary);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
 }
 
 .legendRow dd {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--text-base);
-  line-height: 1.65;
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
 .clusterSwatches {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2xs);
 }
 
 .clusterSwatches > span {
@@ -176,7 +139,7 @@
 
 .credibilityList {
   display: grid;
-  gap: 8px;
+  gap: var(--space-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -189,7 +152,7 @@
 }
 
 .credibilityList li > span:first-child {
-  margin-top: 3px;
+  margin-top: 1px;
 }
 
 .credibilityList strong {
@@ -200,8 +163,8 @@
 .reportCount {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: var(--space-2xs);
+  padding: 2px var(--space-sm);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface-alt);
@@ -228,31 +191,10 @@
   font-weight: 600;
 }
 
-/* Ko-fi keeps its purple identity at an accessible shade (white text 5.7:1). */
-.kofiButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 12px 20px;
-  border-radius: var(--radius-md);
-  background: #7c3aed;
-  color: #fff;
-  font-size: var(--text-base);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 150ms;
-}
-
-.kofiButton svg {
-  width: 18px;
-  height: 18px;
-}
-
+/* Contact */
 .contactList {
   display: grid;
-  gap: 6px;
+  gap: var(--space-2xs);
   margin: 0;
 }
 
@@ -260,13 +202,13 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--space-2xs) var(--space-md);
 }
 
 .contactList dt {
   min-width: 72px;
   color: var(--text-primary);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -277,84 +219,73 @@
 .contactList .link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 32px;
 }
 
-.socialGrid {
+.linkRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 18px 0 0;
-  padding: 0;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-lg) 0 0;
+  border-top: 1px solid var(--border);
   list-style: none;
 }
 
-.socialBtn {
+.linkBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  gap: var(--space-sm);
+  min-height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  background: var(--surface);
   color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
   text-decoration: none;
   transition: background 150ms, border-color 150ms;
 }
 
-.socialBtn svg {
-  width: 20px;
-  height: 20px;
+.linkBtn svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
 }
 
-.explorePrompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 32px;
-  padding: 24px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-alt);
-  font-size: var(--text-sm);
+.iconBtn {
+  width: 36px;
+  padding: 0;
 }
 
-.explorePrompt p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.explorePrompt a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--upgrade-ink);
-  font-weight: 600;
-  text-decoration: none;
+/* Ko-fi keeps its purple identity at an accessible shade (white text 5.7:1). */
+.kofiBtn {
+  border-color: transparent;
+  background: #7c3aed;
+  color: #fff;
 }
 
 .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 36px;
+  gap: var(--space-lg);
   color: var(--text-muted);
   font-size: var(--text-xs);
 }
 
 .footer nav {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
 }
 
 .footer a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
   color: inherit;
   text-decoration: none;
 }
@@ -369,64 +300,60 @@
 }
 
 @media (hover: hover) {
-  .link:hover,
-  .footer a:hover,
-  .explorePrompt a:hover {
+  .link:hover {
     text-decoration: underline;
   }
 
-  .kofiButton:hover {
-    background: #6d28d9;
+  .footer a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
   }
 
-  .socialBtn:hover {
+  .linkBtn:hover {
     background: var(--surface-hover);
     border-color: var(--text-muted);
+  }
+
+  .kofiBtn:hover {
+    border-color: transparent;
+    background: #6d28d9;
+  }
+}
+
+@media (pointer: coarse) {
+  .linkBtn,
+  .contactList .link,
+  .footer a {
+    min-height: 44px;
+  }
+
+  .iconBtn {
+    width: 44px;
   }
 }
 
 @media (max-width: 760px) {
-  .container {
-    max-width: 540px;
-    padding: 28px 20px max(20px, env(safe-area-inset-bottom));
-  }
-
-  .hero {
-    margin-bottom: 24px;
-  }
-
-  .hero h1 {
-    font-size: 2rem;
-    margin-block: 10px 12px;
-  }
-
-  .hero > p {
-    font-size: var(--text-base);
-  }
-
-  .section {
-    padding: 22px 20px;
-  }
-
   .legendRow {
     grid-template-columns: 1fr;
   }
+}
 
-  .explorePrompt {
-    flex-direction: column;
-    gap: 0;
-    padding: 18px;
+@media (max-width: 600px) {
+  .container {
+    padding-inline: var(--space-lg);
+  }
+
+  .section {
+    padding: var(--space-xl);
   }
 
   .footer {
     flex-direction: column;
     gap: 0;
-    margin-top: 24px;
     text-align: center;
   }
 
   .footer nav {
-    flex-wrap: wrap;
     justify-content: center;
   }
 }

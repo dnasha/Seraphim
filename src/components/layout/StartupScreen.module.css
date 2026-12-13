@@ -55,7 +55,6 @@
     padding-left: 0.2em;
 }
 
-.tagline { margin-top: 6px; color: var(--text-muted); font-size: 14px; }
 .track { margin-top: 30px; height: 3px; overflow: hidden; border-radius: 3px; background: var(--border); }
 .fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width 400ms ease; }
 .message { margin-top: 12px; color: var(--text-secondary); font-size: 12px; }

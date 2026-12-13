@@ -62,11 +62,10 @@ export function getSourceStyle(sourceName: string): { bg: string; color: string 
 
     if (s.includes('(x)') || s.includes('twitter') || s === 'x')
         return { bg: '#000000', color };
-    // Brand hues darkened just enough for white 12px text (>= 4.5:1).
     if (s.includes('reddit'))
-        return { bg: '#c2410c', color };
+        return { bg: '#ff4500', color };
     if (s.includes('telegram'))
-        return { bg: '#0369a1', color };
+        return { bg: '#0088cc', color };
     if (s.includes('gnews') || s === 'extra')
         return { bg: '#065f46', color };
     

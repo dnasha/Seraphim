@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LuArrowRight, LuCheck, LuSparkles } from 'react-icons/lu';
+import { LuArrowRight, LuCheck } from 'react-icons/lu';
 import styles from './PricingPage.module.css';
 import { TierConfig } from './pricingConstants';
 import tierStyles from '@/components/ui/TierBadge.module.css';
@@ -45,10 +45,16 @@ export function PricingCard({
         : isIncluded ? 'Included in your plan'
             : isSoldOut ? 'Sold out'
                 : isFree ? 'Create free account' : tier.cta;
-    const billingDescription = isFree ? 'Free forever. No card needed.'
-        : tier.isLifetime ? 'One payment. No recurring bills.'
+    const billingDescription = isFree ? 'No card needed'
+        : tier.isLifetime ? null
             : isYearly ? `${formatPrice(tier.yearlyPrice)} billed yearly after your trial`
                 : `${formatPrice(tier.monthlyPrice)} billed monthly after your trial`;
+
+    const actionNote = isFree || canManage ? null
+        : isIncluded ? 'Already included with your membership'
+            : <><strong>{tier.trialDays} days free</strong> · $0 today · card required</>;
+    const describedBy = tier.isLifetime ? `${tier.key}-terms`
+        : [`${tier.key}-billing`, actionNote && `${tier.key}-terms`].filter(Boolean).join(' ');
 
     const action = canManage ? (
         <Link href="/account" className={styles.ctaBtn} title={isCurrent ? 'Manage your current plan' : `Switch to ${tier.name} from your account`}>
@@ -60,7 +66,7 @@ export function PricingCard({
             className={`${styles.ctaBtn} ${isRecommended && !isCurrent ? styles.ctaBtnPrimary : ''} ${tier.isLifetime ? styles.ctaBtnAngel : ''}`}
             disabled={isDisabled}
             aria-busy={isLoading}
-            aria-describedby={`${tier.key}-billing ${tier.key}-terms`}
+            aria-describedby={describedBy}
             title={isLoading ? 'Opening checkout' : buttonText}
             onClick={() => handleCheckout(priceKey)}
         >
@@ -75,14 +81,12 @@ export function PricingCard({
         return (
             <article className={`${styles.founderOffer} ${tierStyles.tier}`} data-tier="angel" aria-labelledby="angel-name">
                 <div className={styles.founderCopy}>
-                    <span className={styles.eyebrow}><LuSparkles aria-hidden="true" /> Angel founder membership</span>
-                    <h2 id="angel-name">Prefer to pay once?</h2>
+                    <h2 id="angel-name" className={styles.cardName}>Angel lifetime</h2>
                     <p>Every Analyst feature for the lifetime of Seraphim, plus a Founder badge and a manually assigned Discord role.</p>
                     <p id="angel-terms" className={styles.founderTerms}>Access lasts for the operational lifetime of the service. <Link href="/terms" title="Read refund and lifetime terms">Refund and lifetime terms</Link> apply.</p>
                 </div>
                 <div className={styles.founderAction}>
                     <div className={styles.priceLine}><span className={styles.priceAmount}>${tier.lifetimePrice}</span><span className={styles.pricePeriod}>one-time</span></div>
-                    <p id="angel-billing" className={styles.billingNote}>{billingDescription}</p>
                     {action}
                     <p className={styles.actionNote}>
                         {isCurrent ? 'Your lifetime membership is active'
@@ -109,7 +113,6 @@ export function PricingCard({
                     {isCurrent ? <span className={styles.currentBadge}>Your plan</span>
                         : isRecommended && <span className={styles.recommendedBadge}>Recommended</span>}
                 </div>
-                <p className={styles.cardTagline}>{tier.tagline}</p>
             </div>
 
             <div className={styles.cardPricing}>
@@ -122,16 +125,11 @@ export function PricingCard({
 
             <div className={styles.cardAction}>
                 {action}
-                <p id={`${tier.key}-terms`} className={styles.actionNote}>
-                    {isFree ? 'Your starting point for global news'
-                        : canManage ? 'Review plan changes in your account'
-                            : isIncluded ? 'Already included with your membership'
-                                : <><strong>{tier.trialDays} days free</strong> · $0 today · card required</>}
-                </p>
+                {actionNote && <p id={`${tier.key}-terms`} className={styles.actionNote}>{actionNote}</p>}
             </div>
 
             <div className={styles.cardFeatures}>
-                <p className={styles.includesLabel}>{tier.includes ?? 'The essentials, included:'}</p>
+                {tier.includes && <p className={styles.includesLabel}>{tier.includes}</p>}
                 <ul className={styles.featureList}>
                     {tier.features.map((feature) => (
                         <li key={feature}><LuCheck aria-hidden="true" /><span>{feature}</span></li>

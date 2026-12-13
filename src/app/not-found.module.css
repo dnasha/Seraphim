@@ -1,7 +1,7 @@
 .pageWrapper {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--surface);
+  background: var(--surface-alt);
   color: var(--text-primary);
 }
 
@@ -24,20 +24,12 @@
   letter-spacing: -0.055em;
 }
 
-.content p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  text-wrap: pretty;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 20px;
 }
 
 .primary,

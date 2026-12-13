@@ -13,7 +13,6 @@ export default function NotFound() {
       <PublicPageHeader />
       <main className={styles.content}>
         <h1>404: Page not found</h1>
-        <p>This page doesn&rsquo;t exist or may have moved. The live map is a good place to start again.</p>
         <div className={styles.actions}>
           <Link href="/" className={styles.primary} title="Open the live intelligence map">
             Open the live map

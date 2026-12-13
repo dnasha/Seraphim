@@ -268,9 +268,6 @@ export default function AccountPage() {
                   <h3 className={`${styles.planName} ${tierStyles.tier}`} data-tier={userTier}>{userTier === 'angel' ? 'Angel' : userTier === 'analyst' ? 'Analyst' : userTier === 'pro' ? 'Pro' : 'Free'}</h3>
                   {subscriptionStatusLabel && <span className={styles.statusBadge}>{subscriptionStatusLabel}</span>}
                 </div>
-                <p className={styles.helperText}>
-                  {userTier === 'angel' ? 'Thank you for being a founding supporter.' : userTier === 'free' ? 'Your everyday view of the global signal.' : 'More tools to follow the stories that matter.'}
-                </p>
               </div>
               <dl className={styles.planFacts}>
                 <div><dt>Access</dt><dd>{isLifetime ? 'Lifetime access' : userTier === 'free' ? 'Free account' : 'Subscription'}</dd></div>
@@ -316,7 +313,6 @@ export default function AccountPage() {
             <LuShieldCheck size={19} aria-hidden="true" />
             <h2 id="security-title" className={styles.sectionTitle}>Sign-in & security</h2>
           </div>
-          <p className={styles.helperText}>Manage how you access your account.</p>
           {provider === 'email' ? (
             <details className={styles.setting}>
               <summary className={styles.settingSummary}>
@@ -343,7 +339,7 @@ export default function AccountPage() {
           )}
           <details className={styles.setting}>
             <summary className={styles.settingSummary}>
-              <span><span className={styles.settingTitle}>{provider === 'email' ? 'Password' : 'Add a password'}</span><span className={styles.settingDescription}>{provider === 'email' ? 'Change your account password' : 'Enable email and password sign-in'}</span></span>
+              <span><span className={styles.settingTitle}>{provider === 'email' ? 'Password' : 'Add a password'}</span>{provider !== 'email' && <span className={styles.settingDescription}>Enable email and password sign-in</span>}</span>
               <LuChevronDown className={styles.chevron} aria-hidden="true" />
             </summary>
             <form onSubmit={handleUpdatePassword} className={styles.formGroup}>
@@ -397,7 +393,7 @@ export default function AccountPage() {
           <button title="Permanently delete your account and application data" type="submit" className={`${styles.button} ${styles.dangerButton}`} disabled={isDeleting || deleteConfirm !== 'FAREWELL'}>{isDeleting ? 'Deleting account…' : 'Permanently delete account'}</button>
         </form>
       </details>
-      <p className={styles.supportNote}><LuMail aria-hidden="true" /> Need a hand? <a className={styles.link} title="Email Seraphim support" href="mailto:support@seraphi.me">Contact support</a></p>
+      <p className={styles.supportNote}><LuMail aria-hidden="true" /> <a className={styles.link} title="Email Seraphim support" href="mailto:support@seraphi.me">Contact support</a></p>
     </AccountShell>
   );
 }
@@ -408,7 +404,7 @@ function AccountShell({ children }: { children: React.ReactNode }) {
       <PublicPageHeader />
       <div className={styles.content}>
         <main className={styles.main}>
-          <div className={styles.pageHeading}><h1>Your account</h1><p>Profile, plan, and sign-in settings. All in one place.</p></div>
+          <h1 className="visually-hidden">Account</h1>
           {children}
         </main>
         <footer className={styles.footer}>

@@ -46,7 +46,7 @@ export default function AuthModal(props: AuthModalProps = {}) {
     />;
 }
 
-function AuthModalContent({ returnTo, initialTab = 'login', subtitle = 'Real-time global intelligence' }: AuthModalProps) {
+function AuthModalContent({ returnTo, initialTab = 'login', subtitle }: AuthModalProps) {
     const { showAuthModal, setShowAuthModal, supabase, continueAsGuest } = useAuth();
     const { resolvedTheme } = useTheme();
     const [activeTab, setActiveTab] = useState<AuthTab>(initialTab);
@@ -206,7 +206,8 @@ function AuthModalContent({ returnTo, initialTab = 'login', subtitle = 'Real-tim
                 </button>
                 <div className={styles.logoSection}>
                     <Brand size="lg" as="h2" />
-                    <p className={styles.logoSubtitle}>{subtitle}</p>
+                    {/* Only context worth reading, e.g. which feature asked for an account. */}
+                    {subtitle && <p className={styles.logoSubtitle}>{subtitle}</p>}
                 </div>
 
                 {/* Log In / Sign Up switch - hidden while resetting a password */}
@@ -423,9 +424,6 @@ function AuthModalContent({ returnTo, initialTab = 'login', subtitle = 'Real-tim
                     Continue as Guest
                 </button>
 
-                <p className={styles.guestNote}>
-                    Guest access is limited to basic features.
-                </p>
 
                 <div className={styles.footerLinks}>
                     By continuing, you agree to our{' '}

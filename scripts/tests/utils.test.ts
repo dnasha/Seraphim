@@ -164,11 +164,11 @@ describe('getSourceStyle', () => {
     });
 
     it('returns Reddit orange for Reddit sources', () => {
-        expect(getSourceStyle('Reddit - CombatFootage').bg).toBe('#c2410c');
+        expect(getSourceStyle('Reddit - CombatFootage').bg).toBe('#ff4500');
     });
 
     it('returns Telegram blue for Telegram sources', () => {
-        expect(getSourceStyle('Telegram - NEXTA').bg).toBe('#0369a1');
+        expect(getSourceStyle('Telegram - NEXTA').bg).toBe('#0088cc');
     });
 
     it('returns brand indigo for non-social sources', () => {

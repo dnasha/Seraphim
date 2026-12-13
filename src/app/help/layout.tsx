@@ -1,8 +1,8 @@
 import { createPageMetadata } from '@/lib/siteConfig';
 
 export const metadata = createPageMetadata({
-  title: 'Help & Info',
-  description: 'Learn more about Seraphim, get support, and find our community links.',
+  title: 'Help',
+  description: 'How to read the Seraphim map, plus contact and community links.',
   path: '/help',
 });
 

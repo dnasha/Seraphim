@@ -456,16 +456,6 @@
     }
 }
 
-.guestNote {
-    text-align: center;
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    margin-top: var(--space-2xs);
-    line-height: 1.4;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
 /* Responsive */
 @media (max-width: 480px) {
     .modal {

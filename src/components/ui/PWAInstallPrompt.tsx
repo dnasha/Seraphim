@@ -145,8 +145,7 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
               <BrandMark className={styles.pwaLogo} />
             </div>
             <div className={styles.pwaTextWrapper}>
-              <h2 id={titleId}>Add Seraphim to your home screen</h2>
-              <p>Install Seraphim for a fast, full-screen map that opens like an app.</p>
+              <h2 id={titleId}>Install Seraphim as an app</h2>
             </div>
           </div>
           <div className={styles.pwaActions}>
@@ -154,7 +153,7 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
               Later
             </button>
             <button className={styles.installBtn} onClick={handleInstallClick} title="Install Seraphim as an app on this device">
-              Install Now
+              Install
             </button>
           </div>
         </div>
@@ -168,7 +167,6 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
               </svg>
             </button>
           </div>
-          <p className={styles.iosSub}>Safari does not support direct installation. Please follow these manual steps to add Seraphim to your Home Screen:</p>
           <ol className={styles.iosSteps}>
             <li>
               <span aria-hidden="true">1.</span> Tap the <strong>Share</strong> button in Safari&apos;s bottom toolbar.
