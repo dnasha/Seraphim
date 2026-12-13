@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { getEntitlements, type TierEntitlements, type UserTier } from '@/lib/entitlements';
 import { resolveEffectiveTier } from '@/lib/server/effectiveProfile';
+import { DEV_BYPASS_USER_ID, getDevBypassTier } from '@/lib/devAuthBypass';
 
 export interface RequestEntitlements {
   tier: UserTier;
@@ -33,6 +34,11 @@ async function resolveProfileTier(
 
 /** Resolve a request from the verified Supabase session, never client cache. */
 export async function resolveRequestEntitlements(): Promise<RequestEntitlements> {
+  const devTier = getDevBypassTier();
+  if (devTier) {
+    return { tier: devTier, entitlements: getEntitlements(devTier), userId: DEV_BYPASS_USER_ID };
+  }
+
   const cookieStore = await cookies();
   const hasAuthCookie = cookieStore.getAll().some(({ name }) =>
     name.startsWith('sb-') && name.includes('-auth-token'),

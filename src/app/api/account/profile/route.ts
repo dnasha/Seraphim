@@ -2,8 +2,25 @@ import { NextResponse } from 'next/server';
 
 import { createClient } from '@/lib/supabase/server';
 import { resolveEffectiveProfile } from '@/lib/server/effectiveProfile';
+import { getDevBypassTier } from '@/lib/devAuthBypass';
 
 export async function GET() {
+  const devTier = getDevBypassTier();
+  if (devTier) {
+    return NextResponse.json({
+      billingTier: devTier,
+      effectiveTier: devTier,
+      tierSource: 'billing',
+      overrideExpiresAt: null,
+      subscriptionStatus: devTier === 'free' ? null : 'active',
+      billingInterval: devTier === 'pro' || devTier === 'analyst' ? 'month' : null,
+      currentPeriodEnd: null,
+      trialEndsAt: null,
+      cancelAtPeriodEnd: false,
+      angelStatus: devTier === 'angel' ? 'active' : null,
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
+  }
+
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) {
