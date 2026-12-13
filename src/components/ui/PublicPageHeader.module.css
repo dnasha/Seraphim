@@ -1,7 +1,7 @@
 .header {
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: var(--z-control, 1000);
   padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid var(--border);
   background: var(--surface-alt);
@@ -31,8 +31,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -44,36 +44,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   min-width: 0;
   color: var(--text-primary);
   text-decoration: none;
   border-radius: var(--radius-md);
-}
-
-.logo {
-  width: 32px;
-  height: 44px;
-  flex-shrink: 0;
-}
-
-.logoFill {
-  fill: currentColor;
-}
-
-.logoStroke {
-  fill: none;
-  stroke: currentColor;
-}
-
-.brandName {
-  font-family: var(--font-logo);
-  font-size: 1.625rem;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .actions {
@@ -84,7 +58,7 @@
 
 .backLink:focus-visible,
 .brandLink:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 
@@ -98,19 +72,6 @@
   .inner {
     padding: 0 18px;
     gap: 8px;
-  }
-
-  .brandLink {
-    gap: 8px;
-  }
-
-  .logo {
-    width: 26px;
-    height: 36px;
-  }
-
-  .brandName {
-    font-size: 1.125rem;
   }
 }
 

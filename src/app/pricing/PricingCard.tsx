@@ -100,6 +100,7 @@ export function PricingCard({
             className={`${styles.card} ${tierStyles.tier} ${isRecommended ? styles.cardRecommended : ''}`}
             data-tier={tier.key}
             data-mobile-selected={isMobileSelected}
+            id={`plan-${tier.key}`}
             aria-labelledby={`${tier.key}-name`}
         >
             <div className={styles.cardHeader}>

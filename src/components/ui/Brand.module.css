@@ -1,0 +1,57 @@
+.brand {
+  --brand-mark-h: 44px;
+  --brand-size: 1.625rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: var(--brand-size);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mark {
+  flex-shrink: 0;
+  height: var(--brand-mark-h);
+  width: calc(var(--brand-mark-h) * 130 / 190);
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.sm {
+  --brand-mark-h: 32px;
+  --brand-size: 1.125rem;
+}
+
+.md {
+  --brand-mark-h: 44px;
+  --brand-size: 1.625rem;
+}
+
+.lg {
+  --brand-mark-h: 48px;
+  --brand-size: 2rem;
+}
+
+@media (max-width: 520px) {
+  .md {
+    --brand-mark-h: 36px;
+    --brand-size: 1.125rem;
+  }
+
+  .lg {
+    --brand-mark-h: 40px;
+    --brand-size: 1.625rem;
+  }
+}

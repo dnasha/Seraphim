@@ -7,15 +7,17 @@
 
 import { NewsItem } from "@/lib/core/types";
 import { formatTimeAgo } from "@/lib/utils/time";
-import { getCredibilityStyle, CATEGORY_COLORS, getSourceStyle } from "@/lib/styles/colors";
+import { CATEGORY_COLORS, CATEGORY_ICONS, getSourceStyle } from "@/lib/styles/colors";
 import { canonicalEventCount } from "@/lib/utils/ranking";
 import styles from "./EventSidebar.module.css";
-import React from "react";
+import React, { useId, useState } from "react";
+import { LuFiles } from "react-icons/lu";
 import Image from "next/image";
 import { getNewsImagePresentation } from "@/lib/utils/newsImages";
 import { hasFeature, type UserTier } from '@/lib/entitlements';
 import StoryAttribution from "./StoryAttribution";
 import TimelineGateCta from './TimelineGateCta';
+import CredibilityBadge from './CredibilityBadge';
 import { safeExternalHttpUrl } from '@/lib/security/externalUrl';
 
 interface EventCardProps {
@@ -35,14 +37,22 @@ export default function EventCard({
   onCardClick,
   userTier,
 }: EventCardProps) {
-  const catColor = CATEGORY_COLORS[item.category || "general"] || CATEGORY_COLORS.general;
-  const credStyle = getCredibilityStyle(item.credibilityTier);
+  const category = item.category || "general";
+  const catColor = CATEGORY_COLORS[category] || CATEGORY_COLORS.general;
+  const categoryIcon = CATEGORY_ICONS[category] || CATEGORY_ICONS.general;
   const sourceCount = canonicalEventCount(item);
-  const isTier1 = item.credibilityTier === 1;
   const thumbnailImage = getNewsImagePresentation(item, 192);
   const detailImage = getNewsImagePresentation(item, 640);
+  const [failedImages, setFailedImages] = useState<{ thumb?: boolean; detail?: boolean }>({});
+  const [showAllSources, setShowAllSources] = useState(false);
+  const timelineListId = useId();
+  const reportLabel = `${sourceCount} ${sourceCount === 1 ? "report" : "reports"}`;
 
-  const handleImageError = (event: React.SyntheticEvent<HTMLImageElement>, proxied: boolean) => {
+  const handleImageError = (
+    event: React.SyntheticEvent<HTMLImageElement>,
+    proxied: boolean,
+    slot: "thumb" | "detail",
+  ) => {
     const image = event.currentTarget;
     if (proxied && item.imageUrl && image.dataset.originalFallback !== "true") {
       image.dataset.originalFallback = "true";
@@ -50,7 +60,7 @@ export default function EventCard({
       image.src = item.imageUrl;
       return;
     }
-    if (image.parentElement) image.parentElement.style.display = "none";
+    setFailedImages((prev) => (prev[slot] ? prev : { ...prev, [slot]: true }));
   };
 
   // Share one chronological ordering between the activity date and timeline.
@@ -83,6 +93,11 @@ export default function EventCard({
     ? Math.max(0, (item.totalSources ?? sourceCount) - visibleSources.length)
     : 0;
   const showTimelineGap = hiddenSourceCount > 0 && visibleSources.length > 1;
+  const collapsedTimelineCount = 5;
+  const canCollapseTimeline = visibleSources.length > collapsedTimelineCount;
+  const timelineSources = canCollapseTimeline && !showAllSources
+    ? visibleSources.slice(0, collapsedTimelineCount)
+    : visibleSources;
 
   return (
     /** Gutter padding for Virtuoso virtualization items */
@@ -100,24 +115,23 @@ export default function EventCard({
         className={[
           styles.eventCard,
           isSelected ? styles.eventCardActive : "",
-          styles.eventCardGeo,
           isExpanded ? styles.eventCardExpanded : "",
-          isTier1 ? styles.eventCardTier1 : "",
         ]
-          .join(" ")
-          .trim()}
+          .filter(Boolean)
+          .join(" ")}
         onClick={() => onCardClick(item)}
-        style={
-          {
-            borderColor: isSelected ? catColor : undefined,
-            borderWidth: "1px",
-            "--card-accent": catColor,
-          } as React.CSSProperties
-        }
+        style={{ "--card-accent": catColor } as React.CSSProperties}
       >
         {/** Main layout: thumbnail and textual content */}
         <div className={styles.eventCardRow}>
-          {thumbnailImage && (
+          {thumbnailImage && failedImages.thumb && (
+            <div className={`${styles.eventCardThumb} ${styles.eventCardThumbFallback}`} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d={categoryIcon} />
+              </svg>
+            </div>
+          )}
+          {thumbnailImage && !failedImages.thumb && (
             <div className={styles.eventCardThumb}>
               <Image
                 src={thumbnailImage.src}
@@ -128,7 +142,7 @@ export default function EventCard({
                 style={{ objectFit: 'cover' }}
                 /** Prevents 403 Forbidden errors from sources that block external hotlinking */
                 referrerPolicy="no-referrer"
-                onError={(event) => handleImageError(event, thumbnailImage.proxied)}
+                onError={(event) => handleImageError(event, thumbnailImage.proxied, "thumb")}
               />
             </div>
           )}
@@ -139,6 +153,7 @@ export default function EventCard({
                 className={styles.eventCardActivate}
                 aria-expanded={isExpanded}
                 aria-pressed={isSelected}
+                aria-label={`${isExpanded ? "Collapse" : "Expand"} story: ${item.title}`}
                 title={isExpanded ? 'Collapse story details' : 'Expand story details'}
                 onClick={(event) => { event.stopPropagation(); onCardClick(item); }}
               >
@@ -156,16 +171,12 @@ export default function EventCard({
                 {item.source}
               </span>
 
-              {/** Credibility tier badge icon with descriptive tooltip */}
-              <span
+              {/** Credibility tier: a distinct glyph per tier, labelled for assistive tech */}
+              <CredibilityBadge
+                tier={item.credibilityTier}
                 className={styles.credibilityBadge}
-                style={{ color: credStyle.color }}
-                title={`${credStyle.label} source`}
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path fillRule="evenodd" clipRule="evenodd" d="M21.007 8.27C22.194 9.125 23 10.45 23 12c0 1.55-.806 2.876-1.993 3.73.24 1.442-.134 2.958-1.227 4.05-1.095 1.095-2.61 1.459-4.046 1.225C14.883 22.196 13.546 23 12 23c-1.55 0-2.878-.807-3.731-1.996-1.438.235-2.954-.128-4.05-1.224-1.095-1.095-1.459-2.611-1.217-4.05C1.816 14.877 1 13.551 1 12s.816-2.878 2.002-3.73c-.242-1.439.122-2.955 1.218-4.05 1.093-1.094 2.61-1.467 4.057-1.227C9.125 1.804 10.453 1 12 1c1.545 0 2.88.803 3.732 1.993 1.442-.24 2.956.135 4.048 1.227 1.093 1.092 1.468 2.608 1.227 4.05Zm-4.426-.084a1 1 0 0 1 .233 1.395l-5 7a1 1 0 0 1-1.521.126l-3-3a1 1 0 0 1 1.414-1.414l2.165 2.165 4.314-6.04a1 1 0 0 1 1.395-.232Z" />
-                </svg>
-              </span>
+                size={18}
+              />
 
               <span className={styles.eventCardTime}>{timeAgo}</span>
               {item.locationName && (
@@ -176,6 +187,7 @@ export default function EventCard({
                     width="15"
                     height="15"
                     fill="currentColor"
+                    aria-hidden="true"
                     style={{
                       display: "inline-block",
                       verticalAlign: "middle",
@@ -192,12 +204,12 @@ export default function EventCard({
             {sourceCount > 1 && (
               <span
                 className={`${styles.sourceCountBadge} ${styles.sourceCountBadgeCorner}`}
-                title={`${sourceCount} reports on this story`}
+                role="img"
+                aria-label={reportLabel}
+                title={reportLabel}
               >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12.43,4.1a1,1,0,0,0-1,.12L6.65,8H3A1,1,0,0,0,2,9v6a1,1,0,0,0,1,1H6.65l4.73,3.78A1,1,0,0,0,12,20a.91.91,0,0,0,.43-.1A1,1,0,0,0,13,19V5A1,1,0,0,0,12.43,4.1ZM11,16.92l-3.38-2.7A1,1,0,0,0,7,14H4V10H7a1,1,0,0,0,.62-.22L11,7.08ZM19.66,6.34a1,1,0,0,0-1.42,1.42,6,6,0,0,1-.38,8.84,1,1,0,0,0,.64,1.76,1,1,0,0,0,.64-.23,8,8,0,0,0,.52-11.79ZM16.83,9.17a1,1,0,1,0-1.42,1.42A2,2,0,0,1,16,12a2,2,0,0,1-.71,1.53,1,1,0,0,0-.13,1.41,1,1,0,0,0,1.41.12A4,4,0,0,0,18,12,4.06,4.06,0,0,0,16.83,9.17Z" />
-                </svg>
-                {sourceCount}
+                <LuFiles aria-hidden="true" />
+                <span aria-hidden="true">{sourceCount}</span>
               </span>
             )}
           </div>
@@ -206,7 +218,7 @@ export default function EventCard({
         {/** Expanded detail panel with high-resolution image and description */}
         {isExpanded && (
           <div className={styles.eventCardDetail}>
-            {detailImage && (
+            {detailImage && !failedImages.detail && (
               <div className={styles.eventCardDetailImg}>
                 <Image
                   src={detailImage.src}
@@ -215,9 +227,9 @@ export default function EventCard({
                   unoptimized={detailImage.unoptimized}
                   priority={isExpanded}
                   sizes="(max-width: 860px) 100vw, 400px"
-                  style={{ objectFit: 'contain' }}
+                  style={{ objectFit: 'cover' }}
                   referrerPolicy="no-referrer"
-                  onError={(event) => handleImageError(event, detailImage.proxied)}
+                  onError={(event) => handleImageError(event, detailImage.proxied, "detail")}
                 />
               </div>
             )}
@@ -266,9 +278,9 @@ export default function EventCard({
             onClick={(e) => e.stopPropagation()}
           >
             <div className={styles.storyTimelineHeader}>
-              <span className={styles.storyTimelineTitle}>
-                Story Timeline
-              </span>
+              <h4 className={styles.storyTimelineTitle}>
+                Story timeline
+              </h4>
               <div className={styles.storyTimelineActions}>
                 {timelineLocked && (
                   <TimelineGateCta
@@ -279,16 +291,14 @@ export default function EventCard({
                 )}
                 <span
                   className={styles.sourceCountBadge}
-                  title={`${sourceCount} reports on this story`}
+                  title="Every report on this story, including repeat coverage from the same outlet"
                 >
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12.43,4.1a1,1,0,0,0-1,.12L6.65,8H3A1,1,0,0,0,2,9v6a1,1,0,0,0,1,1H6.65l4.73,3.78A1,1,0,0,0,12,20a.91.91,0,0,0,.43-.1A1,1,0,0,0,13,19V5A1,1,0,0,0,12.43,4.1ZM11,16.92l-3.38-2.7A1,1,0,0,0,7,14H4V10H7a1,1,0,0,0,.62-.22L11,7.08ZM19.66,6.34a1,1,0,0,0-1.42,1.42,6,6,0,0,1-.38,8.84,1,1,0,0,0,.64,1.76,1,1,0,0,0,.64-.23,8,8,0,0,0,.52-11.79ZM16.83,9.17a1,1,0,1,0-1.42,1.42A2,2,0,0,1,16,12a2,2,0,0,1-.71,1.53,1,1,0,0,0-.13,1.41,1,1,0,0,0,1.41.12A4,4,0,0,0,18,12,4.06,4.06,0,0,0,16.83,9.17Z" />
-                  </svg>
-                  {sourceCount}
+                  <LuFiles aria-hidden="true" />
+                  {reportLabel}
                 </span>
               </div>
             </div>
-            <div className={styles.timelineList}>
+            <div className={styles.timelineList} id={timelineListId}>
               {item.sources == null ? (
                 <div className={styles.descriptionSkeleton}>
                   <div className={styles.skeletonLine} />
@@ -298,8 +308,7 @@ export default function EventCard({
                   />
                 </div>
               ) : (
-                visibleSources.map((src, i) => {
-                  const srcStyle = getSourceStyle(src.name);
+                timelineSources.map((src, i) => {
                   const sourceUrl = safeExternalHttpUrl(src.url);
                   let srcTimeAgo = "";
                   try {
@@ -315,13 +324,7 @@ export default function EventCard({
                             {srcTimeAgo}
                           </span>
                         )}
-                        <span
-                          className={styles.timelineEntrySource}
-                          style={{
-                            background: srcStyle.bg,
-                            color: srcStyle.color,
-                          }}
-                        >
+                        <span className={styles.timelineEntrySource} title={src.name}>
                           {src.name}
                         </span>
                         {sourceUrl ? (
@@ -335,7 +338,7 @@ export default function EventCard({
                             {sourceUrl.hostname}
                           </a>
                         ) : (
-                          <span className={styles.timelineEntryLink}>{src.name}</span>
+                          <span className={styles.timelineEntryLink} />
                         )}
                       </div>
                       {showTimelineGap && i === 0 && (
@@ -355,6 +358,18 @@ export default function EventCard({
                     </React.Fragment>
                   );
                 })
+              )}
+              {canCollapseTimeline && (
+                <button
+                  type="button"
+                  className={styles.timelineShowAll}
+                  aria-expanded={showAllSources}
+                  aria-controls={timelineListId}
+                  onClick={() => setShowAllSources((prev) => !prev)}
+                  title={showAllSources ? "Show only the latest sources" : "Show every source in this timeline"}
+                >
+                  {showAllSources ? "Show fewer sources" : `Show all ${visibleSources.length} sources`}
+                </button>
               )}
               {timelineLocked && item.sources?.length === 0 && (
                 <p className={styles.timelinePreview}>A source timeline preview is available with Pro.</p>

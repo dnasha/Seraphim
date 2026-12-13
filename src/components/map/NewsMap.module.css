@@ -6,17 +6,14 @@
   position: relative;
   overflow: hidden;
   height: 100%;
+  /* Lets the popup size itself against the map, not the window. */
+  container-type: inline-size;
 }
 
 .newsMapContainer {
   width: 100%;
   height: 100%;
 }
-
-/* MapLibre zoom control overrides to match application theme */
-
-/* zoom icons in dark mode */
-
 
 /* Positioning for zoom controls */
 .mapWrapper :global(.maplibregl-ctrl-top-right) {
@@ -40,21 +37,16 @@
   clear: none;
 }
 
+/* Muted by colour, not opacity, on a soft surface halo so it stays legible. */
 .mapWrapper :global(.maplibregl-ctrl-attrib) {
-  background: transparent !important;
+  background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
   border: none !important;
+  border-radius: var(--radius-sm) 0 0 0;
   margin: 0 !important;
-  padding: 4px 10px !important;
-  font-size: 10px !important;
-  line-height: 1.2 !important;
+  padding: 2px 8px !important;
+  font-size: var(--text-2xs) !important;
+  line-height: 1.3 !important;
   color: var(--text-muted) !important;
-  opacity: 0.70;
-  text-shadow:
-    -1px -1px 0 var(--surface),
-     1px -1px 0 var(--surface),
-    -1px  1px 0 var(--surface),
-     1px  1px 0 var(--surface);
-  transition: opacity 0.2s ease;
   pointer-events: auto !important;
 }
 
@@ -85,12 +77,6 @@
   }
 }
 
-@media (hover: hover) {
-  .mapWrapper :global(.maplibregl-ctrl-attrib:hover) {
-    opacity: 1;
-  }
-}
-
 .mapWrapper :global(.maplibregl-ctrl-attrib a) {
   color: inherit !important;
   text-decoration: none !important;
@@ -106,7 +92,7 @@
 @media (hover: hover) {
   .mapWrapper :global(.maplibregl-ctrl-attrib a:hover) {
     text-decoration: underline !important;
-    color: var(--accent) !important;
+    color: var(--accent-text) !important;
   }
 }
 
@@ -119,7 +105,7 @@
 }
 
 .mapWrapper :global(.maplibregl-ctrl-attrib-inner > *) {
-  font-size: 10px !important;
+  font-size: var(--text-2xs) !important;
 }
 
 .mapWrapper :global(.maplibregl-ctrl-attrib-button) {
@@ -133,21 +119,12 @@
   border: 1px solid var(--border) !important;
   border-top: none !important;
   padding: 0 6px !important;
-  font-size: 10px !important;
+  font-size: var(--text-2xs) !important;
   font-weight: 600 !important;
-  border-radius: 0 0 3px 3px !important;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important;
+  box-shadow: var(--shadow-1) !important;
   margin-left: max(12px, env(safe-area-inset-left)) !important;
   margin-bottom: max(12px, env(safe-area-inset-bottom)) !important;
-}
-
-
-/* Clean up default MapLibre focus states */
-.mapWrapper :global(.maplibregl-ctrl button:focus),
-.mapWrapper :global(.maplibregl-ctrl button:active),
-.mapWrapper :global(.maplibregl-ctrl-attrib button:focus) {
-
-  box-shadow: none !important;
 }
 
 .mapWrapper :global(.maplibregl-map) {
@@ -156,7 +133,7 @@
 
 /* Custom popup container styles */
 .mapWrapper :global(.news-popup-container) {
-  z-index: 900;
+  z-index: var(--z-control);
 }
 
 .mapWrapper :global(.news-popup-container .maplibregl-popup-content) {
@@ -165,7 +142,7 @@
   border-radius: var(--radius-lg);
   padding: 0;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-2);
   border: 1px solid var(--border);
 }
 
@@ -174,45 +151,61 @@
 }
 
 .mapWrapper :global(.news-popup-container .maplibregl-popup-close-button) {
-  color: var(--accent) !important;
-  width: 28px;
-  height: 28px;
-  line-height: 28px;
+  position: absolute;
+  color: var(--text-secondary) !important;
+  width: 36px;
+  height: 36px;
   display: flex !important;
   align-items: center;
   justify-content: center;
-  font-size: 20px !important;
+  font-size: 22px !important;
+  line-height: 1;
   right: 4px;
   top: 4px;
-  transition: all 0.2s;
+  transition: background-color 0.15s, color 0.15s;
   background: transparent !important;
   border: none !important;
-  z-index: 2000;
+  border-radius: var(--radius-md);
+  z-index: 1;
   cursor: pointer;
   padding: 0 !important;
-
 }
 
 @media (hover: hover) {
   .mapWrapper :global(.news-popup-container .maplibregl-popup-close-button:hover) {
-    color: var(--accent-hover) !important;
-    transform: scale(1.2);
+    color: var(--text-primary) !important;
+    background: var(--surface-hover) !important;
   }
+}
+
+.mapWrapper :global(.news-popup-container .maplibregl-popup-close-button:focus-visible) {
+  outline: 2px solid var(--accent-text) !important;
+  outline-offset: -2px;
 }
 
 .mapWrapper :global(.news-popup) {
   display: flex;
   flex-direction: column;
-  width: 500px;
+  /* Desktop: 500px, never wider than the map minus 16px gutters. */
+  width: min(500px, 100cqw - 32px);
   /* Include the popup border and tip in the 16px viewport gutters. */
   max-height: min(720px, calc(100dvh - 44px));
   background: var(--surface);
   position: relative;
 }
 
+/* Peek: the sidebar card is the reader, so only a compact summary here. */
+.mapWrapper :global(.news-popup--peek) {
+  width: min(360px, 100cqw - 32px);
+}
+
+.mapWrapper :global(.news-popup--peek .news-popup-header) {
+  padding-bottom: 10px;
+}
+
 .mapWrapper :global(.news-popup-header) {
   flex: 0 0 auto;
-  padding: 14px 30px 8px 16px;
+  padding: 12px 44px 8px 16px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -233,7 +226,7 @@
 
 .mapWrapper :global(.news-popup-scroll-body::-webkit-scrollbar-thumb) {
   background: var(--border);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .mapWrapper :global(.news-popup-scroll-body::-webkit-scrollbar-track) {
@@ -256,8 +249,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  font-size: 0.75rem; /* 12px */
+  gap: 6px 8px;
+  font-size: var(--text-xs);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -266,27 +259,20 @@
   font-family: var(--font-ui);
   font-style: normal;
   font-weight: 500;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   padding: 1px 7px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
 }
-
-
 
 .mapWrapper :global(.news-popup-time) {
   color: var(--text-muted);
 }
 
 .mapWrapper :global(.news-popup-location) {
-  color: var(--accent);
+  color: var(--accent-text);
   display: inline-flex;
   align-items: center;
-}
-
-.mapWrapper :global(.news-popup-meta-sep) {
-  color: var(--text-muted);
-  opacity: 0.5;
 }
 
 /* News popup content area */
@@ -298,9 +284,9 @@
 .mapWrapper :global(.news-popup-img-container) {
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 180px;
+  max-height: 220px;
   border-radius: var(--radius-md);
-  margin: 4px 0 4px;
+  margin: 4px 0;
   background: var(--surface-alt);
   position: relative;
   overflow: hidden;
@@ -308,38 +294,79 @@
 
 .mapWrapper :global(.news-popup-img) {
   display: block;
+  object-fit: cover;
+}
+
+/* Shown when the image fails: a neutral tile with the category glyph. */
+.mapWrapper :global(.news-popup-img-placeholder) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-alt);
+  color: var(--text-muted);
 }
 
 .mapWrapper :global(.news-popup-summary) {
   font-family: var(--font-news);
-  font-size: 0.875rem; /* 14px */
+  font-size: var(--text-base);
   color: var(--text-secondary);
-  line-height: 1.5;
-  margin: 0 0 2px;
+  line-height: 1.55;
+  max-width: 68ch;
+  margin: 4px 0 2px;
   padding-right: 4px;
 }
+
+.mapWrapper :global(.news-popup-summary--clamped) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  overflow: hidden;
+}
+
+/* Text buttons: "Read more", "Show all N". */
+.mapWrapper :global(.news-popup-text-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .mapWrapper :global(.news-popup-text-btn:hover) {
+    text-decoration: underline;
+  }
+}
+
 .mapWrapper :global(.news-popup-link) {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-align: right;
   margin-top: 0;
-  transition: opacity 0.15s, color 0.15s;
-
+  transition: color 0.15s;
 }
 
 @media (hover: hover) {
   .mapWrapper :global(.news-popup-link:hover) {
     text-decoration: underline;
-    opacity: 0.8;
-    color: var(--accent-hover);
+    color: var(--text-primary);
   }
 }
 
 .mapWrapper :global(.news-popup-link:active) {
-  color: var(--accent-active);
   transform: translateY(1px);
 }
 
@@ -351,35 +378,6 @@
   gap: 12px;
   width: 100%;
   box-sizing: border-box;
-}
-
-.mapWrapper :global(.news-popup-share-btn) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface-alt);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  line-height: 1;
-
-}
-
-@media (hover: hover) {
-  .mapWrapper :global(.news-popup-share-btn:hover) {
-    background: var(--border);
-    border-color: var(--text-muted);
-  }
-}
-
-.mapWrapper :global(.news-popup-share-btn:active) {
-  transform: translateY(1px);
 }
 
 /* Skeleton shimmer animation for loading states */
@@ -398,7 +396,7 @@
 .mapWrapper :global(.popup-skeleton-line) {
   height: 10px;
   width: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
     var(--surface-alt) 25%,
@@ -413,60 +411,34 @@
   display: inline-block;
   vertical-align: middle;
   margin-right: 2px;
-  opacity: 0.8;
 }
 
 /* ═══════════════════════════════════════════════════════════
    Story UI: Popup credibility badges, source count, sources list
    ═══════════════════════════════════════════════════════════ */
 
-/* Tier 1 Diamond Blue top border removed */
-.mapWrapper :global(.news-popup-tier1) {
-  border-top: none;
-}
-
-/* Credibility badge in popup meta (round icon) */
+/* Credibility badge in popup meta */
 .mapWrapper :global(.news-popup-credibility) {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: help;
-  transition: transform 0.15s;
   line-height: 0;
 }
 
-@media (hover: hover) {
-  .mapWrapper :global(.news-popup-credibility:hover) {
-    transform: scale(1.1);
-  }
-}
-
-.mapWrapper :global(.news-popup-credibility svg) {
-  width: 18px;
-  height: 18px;
-  display: block;
-  flex-shrink: 0;
-}
-
-/* Source count badge in popup header (bottom-right) */
+/* Report count, in the peek meta row and the timeline header */
 .mapWrapper :global(.news-popup-source-count) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-secondary);
   cursor: help;
-  transition: all 0.15s;
   line-height: 1;
-}
-
-@media (hover: hover) {
-  .mapWrapper :global(.news-popup-source-count:hover) {
-    color: var(--accent);
-  }
 }
 
 .mapWrapper :global(.news-popup-source-count svg) {
@@ -479,22 +451,26 @@
 /* Sources & Timeline section in popup */
 .mapWrapper :global(.news-popup-sources-section) {
   border-top: 1px solid var(--border);
-  padding: 6px 16px 10px;
+  padding: 8px 16px 10px;
   position: relative;
 }
 
 .mapWrapper :global(.news-popup-sources-header) {
-  font-family: var(--font-ui);
-  font-size: 0.75rem; /* 12px */
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   margin-bottom: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.mapWrapper :global(.news-popup-sources-title) {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
 }
 
 .mapWrapper :global(.news-popup-sources-actions) {
@@ -508,7 +484,10 @@
 .mapWrapper :global(.news-popup-sources-list) {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .mapWrapper :global(.news-popup-footer) {
@@ -520,42 +499,44 @@
   background: var(--surface);
 }
 
-.mapWrapper :global(.news-popup-share-btn-absolute) {
+.mapWrapper :global(.news-popup-share-btn) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 32px;
   background: var(--surface);
   color: var(--text-primary);
   border: 1px solid var(--border);
   padding: 6px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font-family: var(--font-ui);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s, border-color 0.15s;
   line-height: 1;
-
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-1);
 }
 
 @media (hover: hover) {
-  .mapWrapper :global(.news-popup-share-btn-absolute:hover) {
-    background: var(--border);
+  .mapWrapper :global(.news-popup-share-btn:hover) {
+    background: var(--surface-hover);
     border-color: var(--text-muted);
   }
 }
 
-.mapWrapper :global(.news-popup-share-btn-absolute:active) {
+.mapWrapper :global(.news-popup-share-btn:active) {
   transform: translateY(1px);
 }
 
 .mapWrapper :global(.news-popup-source-entry) {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  gap: 8px;
   flex-wrap: nowrap;
   min-height: 28px;
+  padding: 4px 0;
+  font-size: var(--text-sm);
 }
 
 .mapWrapper :global(.news-popup-timeline-gap) {
@@ -563,7 +544,7 @@
   grid-template-columns: minmax(14px, 1fr) auto minmax(14px, 1fr);
   align-items: center;
   gap: 8px;
-  padding: 4px 0 5px 48px;
+  padding: 4px 0 5px 56px;
   color: var(--text-muted);
 }
 
@@ -582,78 +563,64 @@
   align-items: center;
   gap: 2px;
   font-family: var(--font-ui);
-  line-height: 1.15;
+  font-size: var(--text-xs);
+  line-height: 1.25;
   text-align: center;
 }
 
 .mapWrapper :global(.news-popup-timeline-gap-copy strong) {
   color: var(--text-secondary);
-  font-size: 0.68rem;
   font-weight: 700;
 }
 
 .mapWrapper :global(.news-popup-timeline-gap-copy small) {
-  font-size: 0.6rem;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
+/* Outlet as plain text, the domain muted beside it. */
 .mapWrapper :global(.news-popup-source-name) {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .mapWrapper :global(.news-popup-source-link) {
-  font-size: 0.75rem;
-  color: var(--accent);
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 180px;
-
 }
 
 @media (hover: hover) {
   .mapWrapper :global(.news-popup-source-link:hover) {
-    text-decoration: underline;
-    opacity: 0.85;
-    color: var(--accent-hover);
+    color: var(--accent-text);
+    text-decoration-color: currentColor;
   }
 }
 
 .mapWrapper :global(.news-popup-source-time) {
-  font-size: 0.625rem;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   white-space: nowrap;
-  width: 42px;
+  width: 48px;
   flex-shrink: 0;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-height: 1080px) {
-  .mapWrapper :global(.news-popup) {
-    width: 460px;
-  }
-
-  .mapWrapper :global(.news-popup-header) {
-    padding: 12px 28px 8px 14px;
-    gap: 4px;
-  }
-
-  .mapWrapper :global(.news-popup-content) {
-    padding: 0 14px 6px;
-  }
-
-  .mapWrapper :global(.news-popup-sources-section) {
-    padding: 6px 14px 8px;
-  }
-}
-
-/* On narrow screens, detach story details from the marker and use a bottom sheet. */
-@media (max-width: 860px), (width < 1024px) and (max-height: 500px) {
+/* On compact screens, detach story details from the marker and use a bottom sheet. */
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
   .newsMapContainer {
     /* The GPU transform creates a stacking context that traps MapLibre
        popups beneath sibling map controls. Let the popup z-index participate
@@ -664,21 +631,25 @@
 
   .mapWrapper :global(.news-popup-container) {
     position: absolute !important;
-    /* Sit above every map-local control, including the drawing tools (2100). */
-    z-index: 2200;
+    /* Sit above every map-local control, including the drawing tools. */
+    z-index: var(--z-sheet);
     top: auto !important;
     right: max(8px, env(safe-area-inset-right)) !important;
     bottom: max(8px, env(safe-area-inset-bottom)) !important;
     left: max(8px, env(safe-area-inset-left)) !important;
+    /* Wide sheets (short landscape) are centred and capped for line length,
+       leaving the bottom-right action buttons uncovered. */
     width: auto !important;
-    max-width: none !important;
+    max-width: 640px !important;
+    margin-inline: auto;
     transform: none !important;
   }
 
   .mapWrapper :global(.news-popup-container .maplibregl-popup-content) {
     width: 100% !important;
     max-width: none;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-3);
   }
 
   .mapWrapper :global(.news-popup-container .maplibregl-popup-tip) {
@@ -693,12 +664,36 @@
     max-height: max(120px, calc(100dvh - var(--mobile-nav-height, 0px) - 176px));
   }
 
+  .mapWrapper :global(.news-popup-container .maplibregl-popup-close-button) {
+    width: 44px;
+    height: 44px;
+    right: 2px;
+    top: 2px;
+  }
+
+  .mapWrapper :global(.news-popup-header) {
+    padding-right: 48px;
+  }
+
+  .mapWrapper :global(.news-popup-text-btn),
+  .mapWrapper :global(.news-popup-share-btn) {
+    min-height: 44px;
+  }
+
   .mapWrapper :global(.news-popup-img-container) {
     max-height: 160px;
   }
 
   .mapWrapper :global(.maplibregl-ctrl-top-right .maplibregl-ctrl-group) {
-    margin-top: calc(44px + 12px + 8px) !important;
+    margin-top: calc(44px + max(12px, env(safe-area-inset-top)) + 8px) !important;
+  }
+}
+
+/* Pinch-zoom covers +/- on touch screens. The reset-orientation (compass)
+   button lives with the action tools and stays visible. */
+@media (pointer: coarse) and (width < 768px), (pointer: coarse) and (width < 1024px) and (max-height: 500px) {
+  .mapWrapper :global(.maplibregl-ctrl-top-right .maplibregl-ctrl-group) {
+    display: none !important;
   }
 }
 
@@ -709,6 +704,5 @@
 .mapWrapper :global(.news-popup-timeline-preview) {
   margin: 8px 0 0;
   color: var(--text-secondary);
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
 }
-

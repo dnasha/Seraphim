@@ -154,10 +154,10 @@
 .planName { color: var(--tier-ink, var(--text-primary)); }
 
 .statusBadge {
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   background: var(--surface-alt);
   padding: 3px 9px;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: capitalize;
 }
@@ -313,12 +313,12 @@ details[open] > .settingSummary .chevron {
 }
 
 .button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: #fff;
+  background: var(--btn-primary-bg, var(--upgrade-accent));
+  color: var(--btn-primary-fg, var(--upgrade-on-accent));
   font: inherit;
   font-weight: 550;
   font-size: 0.8125rem;
@@ -354,7 +354,7 @@ details[open] > .settingSummary .chevron {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.8125rem;
@@ -387,7 +387,8 @@ details[open] > .settingSummary .chevron {
 }
 
 .dangerButton {
-  background: var(--red);
+  background: #dc2626; /* red-600: white text 4.8:1 in both themes */
+  color: #fff;
 }
 
 .message {
@@ -434,8 +435,8 @@ details[open] > .settingSummary .chevron {
   gap: 6px;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-alt);
@@ -549,7 +550,7 @@ details[open] > .settingSummary .chevron {
 }
 
 .container :is(a, button, input, summary):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 4px;
 }
 
@@ -562,7 +563,7 @@ details[open] > .settingSummary .chevron {
 
 @media (hover: hover) {
   .button:hover:not(:disabled) {
-    background: var(--accent-hover);
+    background: var(--btn-primary-hover, var(--upgrade-accent-hover));
     text-decoration: none;
   }
 
@@ -571,11 +572,11 @@ details[open] > .settingSummary .chevron {
   }
 
   .dangerButton:hover:not(:disabled) {
-    background: #dc2626;
+    background: #b91c1c;
   }
 
   .settingSummary:hover .settingTitle {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   .link:hover, .footerLinks a:hover {

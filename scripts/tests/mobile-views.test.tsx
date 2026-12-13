@@ -135,7 +135,7 @@ it('preserves mounted views, search, filters, and list scroll across tab switche
     expect(screen.getByTestId('story-list')).toBe(list);
     expect(list.scrollTop).toBe(240);
     expect(search.value).toBe('current search');
-    expect(screen.getByRole('button', { name: 'Toggle filters' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Toggle filters' }).getAttribute('aria-expanded')).toBe('true');
     expect(mocks.mapMounted).toHaveBeenCalledTimes(1);
     expect(mocks.updatePreferences).not.toHaveBeenCalledWith(expect.objectContaining({ sidebarOpen: expect.anything() }));
 });

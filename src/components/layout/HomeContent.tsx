@@ -18,7 +18,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { BBox, NewsItem } from '@/lib/core/types';
 import { matchesNewsId, SortMode } from '@/lib/utils/ranking';
 import { useUserTier } from '@/hooks/useUserTier';
-import { useSyncedPreferences, sanitizeSyncedPreferences } from '@/hooks/useSyncedPreferences';
+import { useSyncedPreferences, sanitizeSyncedPreferences, prefersReducedMotion } from '@/hooks/useSyncedPreferences';
 import { canUseTimeRange, getEntitlements, hasFeature } from '@/lib/entitlements';
 import UserButton from '@/components/auth/UserButton';
 import PWAInstallPrompt from '@/components/ui/PWAInstallPrompt';
@@ -26,7 +26,7 @@ import StateNotice from '@/components/ui/StateNotice';
 import { trackOptionalMetric } from '@/lib/privacyConsent';
 import styles from './Layout.module.css';
 import StartupGate, { type MapLoadState } from './StartupGate';
-import { LuMap, LuNewspaper } from 'react-icons/lu';
+import { LuMap, LuNewspaper, LuPanelLeftOpen } from 'react-icons/lu';
 
 /** Dynamically import NewsMap to prevent SSR issues with MapLibre's WebGL requirements */
 const NewsMap = dynamic(() => import('@/components/map/NewsMap'), { ssr: false });
@@ -60,7 +60,7 @@ export function HomeContent({ fontClassName = '' }: { fontClassName?: string }) 
     const { initialState, updateURL } = useViewState();
     const [filterVersion, setFilterVersion] = useState(0);
     
-    const [animatedEffects, setAnimatedEffects] = useState(true);
+    const [animatedEffects, setAnimatedEffects] = useState(() => !prefersReducedMotion());
     const [timeRange, setTimeRange] = useState(initialState.t || '1d');
     const [customStartDate, setCustomStartDate] = useState(initialState.from || '');
     const [customEndDate, setCustomEndDate] = useState(initialState.to || '');
@@ -536,7 +536,7 @@ export function HomeContent({ fontClassName = '' }: { fontClassName?: string }) 
             mapState={mapLoadState}
             hasError={Boolean(error)}
         >
-        <div className={`${styles.appLayout} ${fontClassName}`}>
+        <div className={`${styles.appLayout} ${fontClassName}`} data-app-layout="">
             <div className={styles.workspace}>
                 {!isSidebarOpen && !isCompactLayout && (
                     <div className={styles.floatingActions}>
@@ -546,9 +546,7 @@ export function HomeContent({ fontClassName = '' }: { fontClassName?: string }) 
                             aria-label="Open sidebar"
                             title="Open the story sidebar"
                         >
-                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                                <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
-                            </svg>
+                            <LuPanelLeftOpen aria-hidden="true" />
                         </button>
                         <UserButton variant="floating" />
                     </div>

@@ -3,7 +3,7 @@
  */
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { LuArrowRight, LuCheck, LuChevronDown, LuLockKeyhole, LuX } from 'react-icons/lu';
@@ -185,6 +185,20 @@ export function PricingPageClient({
         setLoadingTier(null);
     }, [user, isGuest, authLoading, tierLoading, setShowAuthModal, returnTo, requestedFeature]);
 
+    function handlePlanPickerKey(event: ReactKeyboardEvent<HTMLDivElement>) {
+        const keys = SUBSCRIPTION_TIERS.map((tier) => tier.key);
+        const index = keys.indexOf(mobileTier);
+        let next: number;
+        if (event.key === 'ArrowRight') next = (index + 1) % keys.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + keys.length) % keys.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = keys.length - 1;
+        else return;
+        event.preventDefault();
+        setMobileTier(keys[next]);
+        document.getElementById(`plan-tab-${keys[next]}`)?.focus();
+    }
+
     function changeBilling(yearly: boolean) {
         setIsYearly(yearly);
         if (selectedTier && !selectedTier.isLifetime) {
@@ -222,9 +236,12 @@ export function PricingPageClient({
                 )}
 
                 <div className={styles.billingControls}>
-                    <div className={styles.billingToggle} role="group" aria-label="Billing period">
-                        <button type="button" title="Show monthly plan prices" aria-pressed={!isYearly} onClick={() => changeBilling(false)} disabled={loadingTier !== null}>Monthly</button>
-                        <button type="button" title="Show yearly plan prices" aria-pressed={isYearly} onClick={() => changeBilling(true)} disabled={loadingTier !== null}>Yearly <span className={styles.saveBadge}>Save 17%</span></button>
+                    <div className={styles.billingRow}>
+                        <div className={styles.billingToggle} role="group" aria-label="Billing period">
+                            <button type="button" title="Show monthly plan prices" aria-pressed={!isYearly} onClick={() => changeBilling(false)} disabled={loadingTier !== null}>Monthly</button>
+                            <button type="button" title="Show yearly plan prices" aria-pressed={isYearly} aria-describedby="yearly-saving" onClick={() => changeBilling(true)} disabled={loadingTier !== null}>Yearly</button>
+                        </div>
+                        <span id="yearly-saving" className={styles.saveBadge}>Save 17% yearly</span>
                     </div>
                     <p>All prices in USD. {isYearly ? 'Yearly plans are billed annually.' : 'Monthly plans are billed each month.'}</p>
                 </div>
@@ -236,9 +253,20 @@ export function PricingPageClient({
                     </div>
                 )}
 
-                <div className={styles.mobilePlanPicker} role="group" aria-label="Choose a plan">
+                <div className={styles.mobilePlanPicker} role="tablist" aria-label="Choose a plan" onKeyDown={handlePlanPickerKey}>
                     {SUBSCRIPTION_TIERS.map((tier) => (
-                        <button key={tier.key} type="button" title={`Show ${tier.name} plan`} aria-pressed={mobileTier === tier.key} aria-controls="subscription-plans" disabled={loadingTier !== null} onClick={() => setMobileTier(tier.key)}>
+                        <button
+                            key={tier.key}
+                            type="button"
+                            role="tab"
+                            id={`plan-tab-${tier.key}`}
+                            title={`Show ${tier.name} plan`}
+                            aria-selected={mobileTier === tier.key}
+                            aria-controls={`plan-${tier.key}`}
+                            tabIndex={mobileTier === tier.key ? 0 : -1}
+                            disabled={loadingTier !== null}
+                            onClick={() => setMobileTier(tier.key)}
+                        >
                             {tier.name}
                         </button>
                     ))}

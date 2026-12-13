@@ -25,8 +25,11 @@ export default function StoryAttribution({ item }: { item: NewsItem }) {
         </span>
       )}
       {item.independentPublisherCount != null && (
-        <span className={styles.count}>
-          {item.independentPublisherCount} independent {item.independentPublisherCount === 1 ? 'source' : 'sources'}
+        <span
+          className={styles.count}
+          title="Distinct publishers reporting this story (repeat coverage from one outlet counts once)"
+        >
+          {item.independentPublisherCount} independent {item.independentPublisherCount === 1 ? 'outlet' : 'outlets'}
         </span>
       )}
     </div>

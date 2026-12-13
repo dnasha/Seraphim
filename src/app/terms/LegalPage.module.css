@@ -108,14 +108,9 @@
 }
 
 .contentsList a[aria-current="location"] {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  box-shadow: -2px 0 0 var(--accent);
-}
-
-:global([data-theme="dark"]) .contentsList a[aria-current="location"] {
-  color: var(--accent-hover);
-  box-shadow: -2px 0 0 var(--accent-hover);
+  color: var(--accent-text);
+  background: var(--accent-tint);
+  box-shadow: -2px 0 0 var(--accent-text);
 }
 
 .topLink {
@@ -159,7 +154,7 @@
 }
 
 .sectionTitle:target {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .text {
@@ -180,16 +175,11 @@
 }
 
 .link {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent);
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
-}
-
-:global([data-theme="dark"]) .link,
-:global([data-theme="dark"]) .sectionTitle:target {
-  color: var(--accent-hover);
 }
 
 .section > button {
@@ -222,12 +212,12 @@
 }
 
 .pageWrapper :is(a, button, summary):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 
 .sectionTitle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 6px;
   border-radius: 2px;
 }
@@ -246,7 +236,7 @@
 
   .topLink:hover,
   .footer a:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration: underline;
   }
 }

@@ -36,6 +36,8 @@ import {
 } from "./layers/mapLayerStyles";
 import MapSettings from "./MapSettings";
 import MapActionTools from "./MapActionTools";
+import { isCompactViewport, useCompactViewport, useDismiss, type MapPanel } from "./mapPanels";
+import { AUTO_MAP_STYLE, resolveMapStyle } from "./mapStylePreference";
 import UpgradeButton from "./UpgradeButton";
 import StateNotice from "@/components/ui/StateNotice";
 import styles from "./NewsMap.module.css";
@@ -93,6 +95,18 @@ const devWarn = (message: unknown, ...optionalParams: unknown[]) => {
 const MAP_RECOVERY_LIMIT = 2;
 const MAP_RECOVERY_WINDOW_MS = 60_000;
 const MAP_LOAD_TIMEOUT_MS = 15_000;
+/** Share of the map height the globe should fill after switching to 3D. */
+const GLOBE_FILL_RATIO = 0.7;
+
+/**
+ * Zoom at which MapLibre's globe spans `fillRatio` of the map height.
+ * The globe radius is worldSize / (2π·cos(lat)), with worldSize = 512·2^zoom.
+ */
+function globeFillZoom(mapHeight: number, latitude: number, fillRatio = GLOBE_FILL_RATIO): number {
+  const latitudeScale = Math.max(0.1, Math.cos((latitude * Math.PI) / 180));
+  return Math.log2((fillRatio * mapHeight * Math.PI * latitudeScale) / 512);
+}
+
 const MAP_FAILURE_MESSAGE = 'Check your connection and try again. You can still browse stories in the sidebar.';
 
 function isRecoverableMapResourceError(errorMsg: string) {
@@ -145,8 +159,17 @@ export default function NewsMap({
   const [mapError, setMapError] = useState<string | null>(null);
   const [isRetryingMap, setIsRetryingMap] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [drawToolsOpen, setDrawToolsOpen] = useState(false);
+  // Only one map panel (settings, draw tools, live overlays) is open at a time.
+  const [openPanel, setOpenPanel] = useState<MapPanel>(null);
+  const settingsOpen = openPanel === 'settings';
+  const drawToolsOpen = openPanel === 'draw';
+  const togglePanel = useCallback((panel: Exclude<MapPanel, null>) => {
+    setOpenPanel((current) => (current === panel ? null : panel));
+  }, []);
+  const closePanel = useCallback((panel: Exclude<MapPanel, null>) => {
+    setOpenPanel((current) => (current === panel ? null : current));
+  }, []);
+  const isCompact = useCompactViewport();
   // Restore saved annotations on navigation; otherwise download the drawing
   // engine only after the user first opens its tools. Keep it mounted thereafter.
   const [drawToolsRequested, setDrawToolsRequested] = useState(() => {
@@ -155,9 +178,10 @@ export default function NewsMap({
   });
   const [forceIndividualPins, setForceIndividualPins] = useState(false);
   const [mutedClusters, setMutedClusters] = useState(false);
-  const [currentStyle, setCurrentStyle] = useState<string>(
-    isDarkMode ? "dark" : "standard",
-  );
+  // 'auto' follows the theme (Standard in light, Dark in dark); any other
+  // value is an explicit choice that is kept regardless of theme.
+  const [stylePreference, setStylePreference] = useState<string>(AUTO_MAP_STYLE);
+  const currentStyle = resolveMapStyle(stylePreference, isDarkMode);
   const [overlays, setOverlays] = useState<Record<string, boolean>>({
     usgs: false,
     noaa: false,
@@ -205,18 +229,19 @@ export default function NewsMap({
     }
     if (!preferenceOwnerId || !syncedPreferences || appliedPreferencesForRef.current === preferenceOwnerId) return;
     appliedPreferencesForRef.current = preferenceOwnerId;
-    const allowedStyle = canUseMapStyle(userTier, syncedPreferences.mapStyle)
-      ? syncedPreferences.mapStyle
-      : (isDarkMode ? 'dark' : 'standard');
+    const storedStyle = syncedPreferences.mapStyle;
+    const allowedStyle = storedStyle !== AUTO_MAP_STYLE && canUseMapStyle(userTier, storedStyle)
+      ? storedStyle
+      : AUTO_MAP_STYLE;
     const allowedOverlays = Object.fromEntries(
       Object.entries(syncedPreferences.overlays).map(([key, active]) => [key, active && canUseOverlay(userTier, key)]),
     );
-    setCurrentStyle(allowedStyle);
+    setStylePreference(allowedStyle);
     setOverlays((current) => ({ ...current, ...allowedOverlays }));
     setForceIndividualPins(hasFeature(userTier, 'individualPins') && syncedPreferences.forceIndividualPins);
     setMutedClusters(syncedPreferences.mutedClusters);
     setIsGlobe(hasFeature(userTier, 'globe') && syncedPreferences.globe);
-  }, [isDarkMode, preferenceOwnerId, syncedPreferences, userTier]);
+  }, [preferenceOwnerId, syncedPreferences, userTier]);
 
   useEffect(() => {
     mapReadyRef.current = mapReady;
@@ -224,6 +249,8 @@ export default function NewsMap({
 
 
   const settingsPanelRef = useRef<HTMLDivElement>(null);
+  const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+  useDismiss(settingsOpen, [settingsPanelRef], () => closePanel('settings'), { returnFocus: settingsTriggerRef });
 
   const onBoundsChangeRef = useRef(onBoundsChange);
   const onSelectItemRef = useRef(onSelectItem);
@@ -300,29 +327,6 @@ export default function NewsMap({
       pulse.dispose();
     };
   }, [mapReady, animatedEffects]);
-
-  // Keep the two theme-following base styles aligned without replacing a
-  // deliberately selected satellite/topographic/premium style.
-  const prevIsDarkModeRef = useRef(isDarkMode);
-  useEffect(() => {
-    let frame: number | null = null;
-    if (prevIsDarkModeRef.current !== isDarkMode) {
-      prevIsDarkModeRef.current = isDarkMode;
-      const storedStyle = syncedPreferences?.mapStyle;
-      const followsTheme = storedStyle
-        ? storedStyle === 'standard' || storedStyle === 'dark'
-        : currentStyle === 'standard' || currentStyle === 'dark';
-      if (!followsTheme) return;
-      const nextStyle = isDarkMode ? 'dark' : 'standard';
-      frame = requestAnimationFrame(() => {
-        setCurrentStyle(nextStyle);
-        onSyncedPreferencesChange?.({ mapStyle: nextStyle });
-      });
-    }
-    return () => {
-      if (frame !== null) cancelAnimationFrame(frame);
-    };
-  }, [currentStyle, isDarkMode, onSyncedPreferencesChange, syncedPreferences?.mapStyle]);
 
   const selectedJitterId = useMemo(
     () => selectedJitterAnchor(items, selectedItemId),
@@ -485,7 +489,7 @@ export default function NewsMap({
           ? view.zoom
           : 1.2;
 
-      const isMobileLocal = typeof window !== "undefined" && window.innerWidth <= 860;
+      const isMobileLocal = typeof window !== "undefined" && isCompactViewport(window.innerWidth, window.innerHeight);
 
       maplibregl.setWorkerUrl(`/maplibre/${maplibregl.getVersion()}/maplibre-gl-worker.mjs`);
       map = new maplibregl.Map({
@@ -657,7 +661,8 @@ export default function NewsMap({
       closeButton: true,
       closeOnClick: false,
       className: "news-popup-container",
-      maxWidth: "500px",
+      // Width comes from CSS (.news-popup), sized against the map container.
+      maxWidth: "none",
       anchor: "bottom",
     });
 
@@ -720,18 +725,26 @@ export default function NewsMap({
             });
             if (!features.length) return;
             const clusterId = features[0].properties.cluster_id;
+            const startZoom = map.getZoom();
+            // A tap should always clearly drill in: at least two zoom levels.
+            const minimumZoom = Math.min(map.getMaxZoom(), startZoom + 2);
 
-            if (clusterId) {
+            if (clusterId != null) {
               const source = map.getSource(
                 "news-events",
               ) as maplibregl.GeoJSONSource;
-              const zoom = await source.getClusterExpansionZoom(clusterId);
+              let expansionZoom = minimumZoom;
+              try {
+                expansionZoom = await source.getClusterExpansionZoom(clusterId);
+              } catch {
+                // Clusters can be rebuilt between the click and the worker reply.
+              }
               map.flyTo({
                 center:
                   features[0].geometry.type === "Point"
                     ? (features[0].geometry.coordinates as [number, number])
                     : undefined,
-                zoom,
+                zoom: Math.min(map.getMaxZoom(), Math.max(expansionZoom, minimumZoom)),
                 speed: 1.5,
                 curve: 1,
                 essential: true,
@@ -742,7 +755,7 @@ export default function NewsMap({
                   features[0].geometry.type === "Point"
                     ? (features[0].geometry.coordinates as [number, number])
                     : undefined,
-                zoom: map.getZoom() + 2,
+                zoom: minimumZoom,
                 speed: 1.2,
                 essential: true,
               });
@@ -972,22 +985,6 @@ export default function NewsMap({
   }, [selectedItemId, selectedItem]);
 
   useEffect(() => {
-    if (!settingsOpen) return;
-    const handleClick = (e: MouseEvent) => {
-      const panel = settingsPanelRef.current;
-      if (panel && !panel.contains(e.target as Node)) setSettingsOpen(false);
-    };
-    const timer = setTimeout(
-      () => document.addEventListener("click", handleClick),
-      0,
-    );
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("click", handleClick);
-    };
-  }, [settingsOpen]);
-
-  useEffect(() => {
     if (!mapReady || !mapRef.current) return;
     const map = mapRef.current;
     let cancelled = false;
@@ -1192,10 +1189,10 @@ export default function NewsMap({
       {!mapError && (
         <>
           <MapSettings
-            mapStyle={currentStyle}
+            mapStyle={stylePreference}
             onStyleChange={(style) => {
-              setIsChangingStyle(true);
-              setCurrentStyle(style);
+              if (resolveMapStyle(style, isDarkMode) !== currentStyle) setIsChangingStyle(true);
+              setStylePreference(style);
               onSyncedPreferencesChange?.({ mapStyle: style });
             }}
             forceIndividualPins={forceIndividualPins}
@@ -1205,8 +1202,9 @@ export default function NewsMap({
               onSyncedPreferencesChange?.({ forceIndividualPins: next });
             }}
             isOpen={settingsOpen}
-            onToggleOpen={() => setSettingsOpen((o) => !o)}
+            onToggleOpen={() => togglePanel('settings')}
             panelRef={settingsPanelRef as React.RefObject<HTMLDivElement>}
+            triggerRef={settingsTriggerRef}
             animatedEffects={animatedEffects}
             onAnimatedEffectsChange={onAnimatedEffectsChange}
             mutedClusters={mutedClusters}
@@ -1230,13 +1228,25 @@ export default function NewsMap({
               const next = !isGlobe;
               setIsGlobe(next);
               onSyncedPreferencesChange?.({ globe: next });
+              // At world-view zooms the globe is small; ease in so it fills
+              // most of the map. Never zoom out, and change nothing on 2D.
+              const map = mapRef.current;
+              const mapHeight = containerRef.current?.clientHeight ?? 0;
+              if (next && map && mapHeight > 0) {
+                const target = Math.min(map.getMaxZoom(), globeFillZoom(mapHeight, map.getCenter().lat));
+                if (Number.isFinite(target) && map.getZoom() < target) {
+                  map.easeTo({ zoom: target, duration: animatedEffects ? 700 : 0, essential: true });
+                }
+              }
             }}
             onResetOrientation={handleResetOrientation}
             drawToolsOpen={drawToolsOpen}
             onToggleDrawTools={() => {
               setDrawToolsRequested(true);
-              setDrawToolsOpen((o) => !o);
+              togglePanel('draw');
             }}
+            overlayMenuOpen={openPanel === 'overlays'}
+            onOverlayMenuOpenChange={(open) => (open ? setOpenPanel('overlays') : closePanel('overlays'))}
             bearing={mapBearing}
             disabled={disabled}
             userTier={userTier}
@@ -1246,7 +1256,7 @@ export default function NewsMap({
             mapReady={mapReady}
             isOpen={drawToolsOpen}
             userTier={userTier}
-            onClose={() => setDrawToolsOpen(false)}
+            onClose={() => closePanel('draw')}
           />}
         </>
       )}
@@ -1258,7 +1268,13 @@ export default function NewsMap({
       />
 
       {selectedItem && popupContainer && createPortal(
-        <MapPopup item={selectedItem} userTier={userTier} />,
+        <MapPopup
+          item={selectedItem}
+          userTier={userTier}
+          // With the sidebar visible on desktop its expanded card is the
+          // reader, so the popup is only a peek. Compact and collapsed: full.
+          variant={!isCompact && isSidebarOpen ? 'peek' : 'full'}
+        />,
         popupContainer
       )}
     </div>

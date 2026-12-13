@@ -5,50 +5,40 @@
   height: 42px;
   cursor: pointer;
   border-radius: var(--radius-md);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.15s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-button);
+  box-shadow: var(--shadow-1);
 }
 
 .themeToggle svg {
   width: 22px;
   height: 22px;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (hover: hover) {
   .themeToggle:hover {
     background: var(--surface-hover);
-    transform: scale(1.05);
   }
 }
 
-.themeToggle:focus {
-
-}
-
 .themeToggle:active {
-  transform: scale(0.95);
+  transform: translateY(1px);
   box-shadow: none;
 }
 
 .sunIcon {
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .moonIcon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
-@media (max-width: 860px) {
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
   .themeToggle {
     width: 44px;
     height: 44px;
-  }
-  .themeToggle svg {
-    width: 22px;
-    height: 22px;
   }
 }

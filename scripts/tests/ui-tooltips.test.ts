@@ -75,7 +75,7 @@ describe('interactive UI tooltips', () => {
     );
 
     expect(filterStyles).toMatch(
-      /\.timeToggle\.timeToggleActive\s*\{[^}]*color:\s*#ffffff;/,
+      /\.timeToggle\.timeToggleActive\s*\{[^}]*color:\s*var\(--text-primary\);/,
     );
   });
 });

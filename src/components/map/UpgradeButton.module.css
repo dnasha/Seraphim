@@ -3,13 +3,13 @@
     position: absolute;
     top: max(var(--space-sm), env(safe-area-inset-top));
     left: max(var(--space-sm), env(safe-area-inset-left));
-    z-index: 1000;
+    z-index: var(--z-control);
     min-height: 36px;
     padding: 8px 12px;
-    box-shadow: var(--shadow-button);
+    box-shadow: var(--shadow-1);
 }
 .upgradeBtnShifted { left: calc(max(var(--space-sm), env(safe-area-inset-left)) + 100px); }
-@media (max-width: 860px) {
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
     .upgradeBtn { min-height: 44px; }
-    .upgradeBtnShifted { left: calc(var(--space-sm) + 104px); }
+    .upgradeBtnShifted { left: calc(max(var(--space-sm), env(safe-area-inset-left)) + 104px); }
 }

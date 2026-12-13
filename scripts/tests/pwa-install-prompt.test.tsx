@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PWAInstallPrompt from '@/components/ui/PWAInstallPrompt';
 import { PWA_COOLDOWN_MS, readPwaDismissal } from '@/lib/pwaPreferences';
+import { setPrivacyConsent } from '@/lib/privacyConsent';
 
 const onPreferencesChange = vi.fn();
 const props = { userId: null, ready: true, preferences: null, onPreferencesChange };
@@ -28,6 +29,8 @@ beforeEach(() => {
     setItem: (key: string, value: string) => { storage.set(key, value); },
     removeItem: (key: string) => { storage.delete(key); },
   });
+  // The prompt waits for the cookie choice; most cases start with it resolved.
+  storage.set('seraphim_cookie_consent', 'essential');
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Chrome');
 });
@@ -50,7 +53,7 @@ describe('PWA install dismissal', () => {
     view = render(<PWAInstallPrompt {...props} />);
     installEvent();
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
     view.unmount();
 
     act(() => vi.advanceTimersByTime(PWA_COOLDOWN_MS));
@@ -65,7 +68,7 @@ describe('PWA install dismissal', () => {
     render(<PWAInstallPrompt {...props} />);
     const event = installEvent();
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
     expect(event.defaultPrevented).toBe(true);
     expect(onPreferencesChange).not.toHaveBeenCalled();
   });
@@ -74,10 +77,10 @@ describe('PWA install dismissal', () => {
     const view = render(<PWAInstallPrompt {...props} ready={false} />);
     installEvent();
     act(() => vi.advanceTimersByTime(10000));
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
     view.rerender(<PWAInstallPrompt {...props} userId="user-a" ready />);
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.queryByRole('alert')).not.toBeNull();
+    expect(screen.queryByRole('region')).not.toBeNull();
   });
 
   it('honors cloud suppression on a fresh browser', () => {
@@ -85,7 +88,7 @@ describe('PWA install dismissal', () => {
     installEvent();
     view.rerender(<PWAInstallPrompt {...props} userId="user-a" preferences={{ pwaDismissCount: 2, pwaLastDismissedAt: 1 }} />);
     act(() => vi.advanceTimersByTime(10000));
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
   });
 
   it('counts an existing legacy dismissal and immediately persists the second to the account', () => {
@@ -103,7 +106,7 @@ describe('PWA install dismissal', () => {
     act(() => vi.advanceTimersByTime(5000));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Install Now' })); });
     expect(event.prompt).toHaveBeenCalledOnce();
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
     expect(readPwaDismissal(null).pwaDismissCount).toBe(outcome === 'dismissed' ? 1 : 0);
   });
 
@@ -115,7 +118,7 @@ describe('PWA install dismissal', () => {
     expect(readPwaDismissal(null).pwaDismissCount).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: button }));
     expect(readPwaDismissal(null).pwaDismissCount).toBe(1);
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
   });
 
   it('rechecks iOS dismissal while its delay is pending', () => {
@@ -123,7 +126,7 @@ describe('PWA install dismissal', () => {
     render(<PWAInstallPrompt {...props} />);
     localStorage.setItem('seraphim_pwa_preference:guest', JSON.stringify({ pwaDismissCount: 2 }));
     act(() => vi.advanceTimersByTime(6000));
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
   });
 
   it('keeps account dismissals separate in a shared browser', () => {
@@ -131,7 +134,7 @@ describe('PWA install dismissal', () => {
     render(<PWAInstallPrompt {...props} userId="user-b" />);
     installEvent();
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.queryByRole('alert')).not.toBeNull();
+    expect(screen.queryByRole('region')).not.toBeNull();
   });
 
   it('still hides and saves to the account when local storage is blocked', () => {
@@ -140,7 +143,18 @@ describe('PWA install dismissal', () => {
     installEvent();
     act(() => vi.advanceTimersByTime(5000));
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss install prompt' }));
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
     expect(onPreferencesChange).toHaveBeenCalledWith(expect.objectContaining({ pwaDismissCount: 1 }), { immediate: true });
+  });
+
+  it('waits until the cookie consent choice is made', () => {
+    localStorage.removeItem('seraphim_cookie_consent');
+    render(<PWAInstallPrompt {...props} />);
+    installEvent();
+    act(() => vi.advanceTimersByTime(10000));
+    expect(screen.queryByRole('region')).toBeNull();
+    act(() => { setPrivacyConsent('accepted'); });
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.queryByRole('region')).not.toBeNull();
   });
 });

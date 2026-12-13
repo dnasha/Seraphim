@@ -8,8 +8,8 @@
 /** Brand colors used for interactive elements and primary accents. */
 export const BRAND_COLORS = {
     indigo: '#5f62ec',
-    indigoHover: '#818cf8',
-    indigoActive: '#4f46e5',
+    indigoHover: '#4f52e0',
+    indigoActive: '#4338ca',
 };
 
 /** Mapping of news categories to their respective theme colors. */
@@ -23,6 +23,23 @@ export const CATEGORY_COLORS: Record<string, string> = {
     technology: '#0891b2',
     science: '#059669',
     health: '#7c3aed',
+};
+
+/**
+ * Category colours for surfaces that carry white text (filter chips, badges).
+ * The pin palette above is tuned for map markers; these 700-weight shades keep
+ * white 12-13px labels at >= 4.5:1.
+ */
+export const CATEGORY_TEXT_COLORS: Record<string, string> = {
+    all: BRAND_COLORS.indigo,
+    general: '#2563eb',
+    world: '#b91c1c',
+    crisis: '#991b1b',
+    nation: '#1d4ed8',
+    business: '#b45309',
+    technology: '#0e7490',
+    science: '#047857',
+    health: '#6d28d9',
 };
 
 export const DEFAULT_PIN_COLOR = '#3b82f6';
@@ -45,10 +62,11 @@ export function getSourceStyle(sourceName: string): { bg: string; color: string 
 
     if (s.includes('(x)') || s.includes('twitter') || s === 'x')
         return { bg: '#000000', color };
+    // Brand hues darkened just enough for white 12px text (>= 4.5:1).
     if (s.includes('reddit'))
-        return { bg: '#ff4500', color };
+        return { bg: '#c2410c', color };
     if (s.includes('telegram'))
-        return { bg: '#0088cc', color };
+        return { bg: '#0369a1', color };
     if (s.includes('gnews') || s === 'extra')
         return { bg: '#065f46', color };
     
@@ -61,20 +79,36 @@ export function getSourceBadgeColor(sourceName: string): string {
     return getSourceStyle(sourceName).bg;
 }
 
-/** 
+/**
  * Credibility tier metadata for visual badges.
- * Tier 1: Verified (Diamond)
- * Tier 2: Credible (Gold)
- * Tier 3: Unverified (Silver)
+ * Each tier has its own glyph so the state never relies on colour alone, and
+ * every colour clears 3:1 as a graphic on light and dark surfaces.
+ * Tier 1: Verified (filled check), Tier 2: Credible (outline check),
+ * Tier 3: Unverified (dashed circle).
  */
-export const CREDIBILITY_TIERS: Record<number, { label: string; color: string }> = {
-    1: { label: 'Verified', color: BRAND_COLORS.indigo },
-    2: { label: 'Credible', color: '#93c5fd' }, // bright blue-indigo hybrid (blue-300)
-    3: { label: 'Unverified', color: '#94a3b8' }, // slate-400
+export type CredibilityGlyph = 'filled' | 'outline' | 'dashed';
+
+export interface CredibilityStyle {
+    label: string;
+    color: string;
+    glyph: CredibilityGlyph;
+}
+
+export const CREDIBILITY_TIERS: Record<number, CredibilityStyle> = {
+    1: { label: 'Verified', color: BRAND_COLORS.indigo, glyph: 'filled' },
+    2: { label: 'Credible', color: '#2563eb', glyph: 'outline' }, // blue-600
+    3: { label: 'Unverified', color: '#64748b', glyph: 'dashed' }, // slate-500
+};
+
+/** SVG paths (24x24 viewBox) for each credibility glyph. */
+export const CREDIBILITY_GLYPH_PATHS: Record<CredibilityGlyph, string> = {
+    filled: 'M21.007 8.27C22.194 9.125 23 10.45 23 12c0 1.55-.806 2.876-1.993 3.73.24 1.442-.134 2.958-1.227 4.05-1.095 1.095-2.61 1.459-4.046 1.225C14.883 22.196 13.546 23 12 23c-1.55 0-2.878-.807-3.731-1.996-1.438.235-2.954-.128-4.05-1.224-1.095-1.095-1.459-2.611-1.217-4.05C1.816 14.877 1 13.551 1 12s.816-2.878 2.002-3.73c-.242-1.439.122-2.955 1.218-4.05 1.093-1.094 2.61-1.467 4.057-1.227C9.125 1.804 10.453 1 12 1c1.545 0 2.88.803 3.732 1.993 1.442-.24 2.956.135 4.048 1.227 1.093 1.092 1.468 2.608 1.227 4.05Zm-4.426-.084a1 1 0 0 1 .233 1.395l-5 7a1 1 0 0 1-1.521.126l-3-3a1 1 0 0 1 1.414-1.414l2.165 2.165 4.314-6.04a1 1 0 0 1 1.395-.232Z',
+    outline: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1.2 12.2 7-7-1.4-1.4-5.6 5.6-2.6-2.6-1.4 1.4 4 4Z',
+    dashed: 'M11 2.05v2.02a8 8 0 0 0-3.9 1.62L5.66 4.25A10 10 0 0 1 11 2.05Zm2 0a10 10 0 0 1 5.34 2.2L16.9 5.69A8 8 0 0 0 13 4.07V2.05ZM4.25 5.66 5.69 7.1A8 8 0 0 0 4.07 11H2.05a10 10 0 0 1 2.2-5.34Zm15.5 0A10 10 0 0 1 21.95 11h-2.02a8 8 0 0 0-1.62-3.9l1.44-1.44ZM2.05 13h2.02a8 8 0 0 0 1.62 3.9l-1.44 1.44A10 10 0 0 1 2.05 13Zm17.88 0h2.02a10 10 0 0 1-2.2 5.34l-1.44-1.44a8 8 0 0 0 1.62-3.9ZM7.1 18.31a8 8 0 0 0 3.9 1.62v2.02a10 10 0 0 1-5.34-2.2l1.44-1.44Zm9.8 0 1.44 1.44A10 10 0 0 1 13 21.95v-2.02a8 8 0 0 0 3.9-1.62Z',
 };
 
 /** Resolves visual metadata for a credibility tier, defaulting to Tier 3. */
-export function getCredibilityStyle(tier?: number): { label: string; color: string } {
+export function getCredibilityStyle(tier?: number): CredibilityStyle {
     return CREDIBILITY_TIERS[tier ?? 3] ?? CREDIBILITY_TIERS[3];
 }
 
