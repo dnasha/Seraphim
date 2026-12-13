@@ -8,7 +8,7 @@
  * so other bottom-docked prompts (PWA install) can wait until it is resolved.
  *
  * Dismissing the banner (close button, tapping elsewhere, Escape) records the
- * privacy-preserving choice, "Necessary only".
+ * privacy-preserving choice, "Decline".
  */
 
 import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
@@ -80,7 +80,7 @@ const CookieConsent: React.FC = () => {
         setIsVisible(false);
     };
 
-    // Tapping anywhere outside the banner, or Escape, settles on necessary only.
+    // Tapping anywhere outside the banner, or Escape, declines optional cookies.
     useEffect(() => {
         if (!isVisible) return;
         const dismiss = () => {
@@ -112,15 +112,14 @@ const CookieConsent: React.FC = () => {
             aria-label="Privacy and cookies"
         >
             <p className={styles.description}>
-                We use cookies to keep Seraphim working. With your OK, we&rsquo;d also like to collect
-                usage analytics to help improve it.{' '}
+                We use cookies to improve your experience.{' '}
                 <Link
                     href="/privacy#cookies-and-local-storage"
                     className={styles.policyLink}
                     prefetch={false}
                     title="Read how Seraphim uses cookies"
                 >
-                    Privacy policy
+                    Learn more
                 </Link>
             </p>
             <div className={styles.actions}>
@@ -128,25 +127,25 @@ const CookieConsent: React.FC = () => {
                     type="button"
                     className={styles.declineBtn}
                     onClick={handleDecline}
-                    title="Use only the cookies Seraphim needs to work"
+                    title="Decline optional cookies"
                 >
-                    Necessary only
+                    Decline
                 </button>
                 <button
                     type="button"
                     className={styles.acceptBtn}
                     onClick={handleAccept}
-                    title="Allow usage analytics as well as necessary cookies"
+                    title="Accept cookies"
                 >
-                    Accept all
+                    Accept
                 </button>
             </div>
             <button
                 type="button"
                 className={styles.closeBtn}
                 onClick={handleDecline}
-                aria-label="Close and use necessary cookies only"
-                title="Close (necessary cookies only)"
+                aria-label="Close and decline optional cookies"
+                title="Close"
             >
                 <LuX aria-hidden="true" />
             </button>

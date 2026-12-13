@@ -1,7 +1,7 @@
 /*
  * A slim, low-key consent bar. Desktop: one row, bottom-centre, clear of the
  * bottom-right map tools. Compact/mobile: full width above the tab bar.
- * Closing it, tapping elsewhere or pressing Escape counts as "Necessary only".
+ * Closing it, tapping elsewhere or pressing Escape counts as "Decline".
  */
 .container {
   position: fixed;
@@ -84,7 +84,7 @@
   padding: var(--space-2xs) var(--space-md);
 }
 
-/* Neither choice shouts: a soft tint for metrics, a plain text button for necessary-only. */
+/* Neither choice shouts: a soft tint for Accept, a plain text button for Decline. */
 .acceptBtn {
   background: var(--accent-tint);
   color: var(--accent-text);
