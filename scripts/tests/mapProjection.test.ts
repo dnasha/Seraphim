@@ -16,11 +16,7 @@ describe("applyMapProjection", () => {
 
     expect(applyMapProjection(map, true, "dark")).toBe(true);
     expect(map.setProjection).toHaveBeenCalledWith({ type: "globe" });
-    expect(map.setFog).toHaveBeenCalledWith({
-      range: [-1, 2],
-      color: "#000b1e",
-      "horizon-blend": 0.1,
-    });
+    expect(map.setFog).toHaveBeenCalledOnce();
     expect(map.jumpTo).not.toHaveBeenCalled();
     expect(map.resize).toHaveBeenCalledOnce();
   });

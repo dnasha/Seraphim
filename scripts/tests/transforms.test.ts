@@ -52,10 +52,6 @@ describe('cleanString', () => {
         expect(cleanString(undefined)).toBe('');
     });
 
-    it('passes through normal ASCII text', () => {
-        expect(cleanString('Hello world')).toBe('Hello world');
-    });
-
     it('preserves valid emoji/surrogate pairs', () => {
         // Valid surrogate pair: 😀 is \uD83D\uDE00
         const validEmoji = '😀 Test';

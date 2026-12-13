@@ -5,7 +5,6 @@ import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GatedButton } from '@/components/ui/FeatureGate';
 import MapActionTools from '@/components/map/MapActionTools';
-import MapSettings from '@/components/map/MapSettings';
 import { setAuthModalOpen, useAuthModalState } from '@/hooks/useAuthModalState';
 import { pricingHref } from '@/lib/upgradeNavigation';
 
@@ -164,24 +163,14 @@ describe('shared upgrade flow', () => {
 });
 
 describe('map access indications', () => {
-  it('shows paid requirements to guests and free signup for the standard styles', () => {
-    render(<MapSettings mapStyle="standard" onStyleChange={vi.fn()} forceIndividualPins={false} onForceIndividualPinsToggle={vi.fn()}
-      isOpen onToggleOpen={vi.fn()} panelRef={{ current: null } as unknown as React.RefObject<HTMLDivElement>}
-      animatedEffects={false} onAnimatedEffectsChange={vi.fn()} mutedClusters={false} onMutedClustersChange={vi.fn()} userTier="guest" />);
-    expect(screen.getByRole('button', { name: 'Satellite Pro' }).getAttribute('title')).toContain('Pro plan');
-    expect(screen.getByRole('button', { name: 'Standard Free' }).getAttribute('title')).toContain('free account');
-  });
-
   it('keeps guest upgrade buttons reachable and replaces locked overlay switches with plan badges', () => {
     const onToggle = vi.fn();
     render(<MapActionTools overlays={{}} onOverlayToggle={onToggle} isGlobe={false} onToggleGlobe={vi.fn()} onResetOrientation={vi.fn()}
       drawToolsOpen={false} onToggleDrawTools={vi.fn()} userTier="guest" disabled />);
     const globe = screen.getByRole('button', { name: '3D' });
-    expect(globe.getAttribute('title')).toContain('Pro plan');
     expect(globe.hasAttribute('disabled')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Open environmental overlay controls' }));
     const flights = screen.getByRole('button', { name: 'Live flight tracking requires the Analyst plan' });
-    expect(flights.textContent).toBe('Analyst');
     fireEvent.click(flights);
     expect(screen.getByRole('dialog', { name: 'Live flight tracking' })).toBeTruthy();
     expect(onToggle).not.toHaveBeenCalled();

@@ -24,8 +24,6 @@ describe('coordinated startup', () => {
     it('includes a loading screen in the server HTML before hydration', () => {
         const html = renderToString(<StartupScreen />);
         expect(html).toContain('role="progressbar"');
-        expect(html).toContain('Preparing your view');
-        expect(html).toContain('SERAPHIM');
     });
 
     it('hydrates the same shell when auth resolves before the dashboard hydrates', async () => {

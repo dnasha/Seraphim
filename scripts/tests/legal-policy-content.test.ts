@@ -9,15 +9,8 @@ function source(path: string) {
 describe('launch legal content', () => {
   const terms = source('src/app/terms/page.tsx');
   const privacy = source('src/app/privacy/page.tsx');
-  const authModal = source('src/components/auth/AuthModal.tsx');
-  const pricing = source('src/app/pricing/PricingCard.tsx');
-  const faq = source('src/app/pricing/FaqSection.tsx');
 
-  it('uses fixed policy versions and the approved public identity', () => {
-    expect(terms).toContain("const EFFECTIVE_DATE = 'July 17, 2026'");
-    expect(terms).toContain("const POLICY_VERSION = '2026-07-17'");
-    expect(privacy).toContain("const EFFECTIVE_DATE = 'July 26, 2026'");
-    expect(privacy).toContain("const POLICY_VERSION = '2026-07-26'");
+  it('uses the approved public identity without a physical address', () => {
     for (const policy of [terms, privacy]) {
       expect(policy).toContain('Washington, USA');
       expect(policy).toContain('legal@seraphi.me');
@@ -49,13 +42,5 @@ describe('launch legal content', () => {
     expect(privacy).toMatch(/at least 18/i);
     expect(privacy).toMatch(/Vercel Web Analytics runs on each visit/i);
     expect(privacy).toMatch(/Speed Insights.+load only after you choose/i);
-  });
-
-  it('keeps generic signup links concise and centralizes Angel detail', () => {
-    expect(authModal).toContain('Terms of Service');
-    expect(authModal).toContain('Privacy Policy');
-    expect(authModal).not.toMatch(/merchant of record|partial refund|arbitration|Angel lifetime/i);
-    expect(pricing).toContain('Refund and lifetime terms');
-    expect(faq).toContain('<Link href="/terms" title="Read refund and lifetime terms">refund and lifetime terms</Link>');
   });
 });

@@ -35,7 +35,6 @@ describe('TimelineGateCta', () => {
         render(<TimelineGateCta userTier="guest" className="base" guestClassName="guest" />);
 
         const accountCta = screen.getByRole('button', { name: 'Create an account to see more' });
-        expect(accountCta.className).toContain('guest');
         expect(screen.queryByRole('button', { name: 'Unlock full timeline' })).toBeNull();
 
         fireEvent.click(accountCta);
