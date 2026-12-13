@@ -41,8 +41,6 @@ export function PricingCard({
     const canManage = !tier.isLifetime && !isFree && hasSubscription;
     const isDisabled = isAuthLoading || loadingTier !== null || isCurrent || isIncluded || isSoldOut;
     const price = isYearly ? tier.yearlyPrice / 12 : tier.monthlyPrice;
-    // Yearly: show the monthly price struck through and the yearly saving in green.
-    const yearlySaving = !isFree && !tier.isLifetime && isYearly ? tier.monthlyPrice * 12 - tier.yearlyPrice : 0;
     const buttonText = isCurrent ? 'Current plan'
         : isIncluded ? 'Included in your plan'
             : isSoldOut ? 'Sold out'
@@ -119,16 +117,10 @@ export function PricingCard({
 
             <div className={styles.cardPricing}>
                 <div className={styles.priceLine}>
-                    {yearlySaving > 0 && (
-                        <s className={styles.wasPrice}><span className="visually-hidden">Usually </span>{formatPrice(tier.monthlyPrice)}</s>
-                    )}
                     <span className={styles.priceAmount}>{isFree ? '$0' : formatPrice(price)}</span>
                     <span className={styles.pricePeriod}>{isFree ? '/ forever' : '/ month'}</span>
                 </div>
-                <p id={`${tier.key}-billing`} className={styles.billingNote}>
-                    {billingDescription}
-                    {yearlySaving > 0 && <span className={styles.savingChip}>Save {formatPrice(yearlySaving)}/yr</span>}
-                </p>
+                <p id={`${tier.key}-billing`} className={styles.billingNote}>{billingDescription}</p>
             </div>
 
             <div className={styles.cardAction}>
