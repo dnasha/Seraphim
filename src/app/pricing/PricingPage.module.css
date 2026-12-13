@@ -4,7 +4,6 @@
     --pricing-ink: var(--upgrade-ink);
     /* Muted indigo fill; dark enough for white text at >= 4.5:1. */
     --pricing-cta: hsl(var(--accent-h), 42%, 50%);
-    --pricing-cta-hover: hsl(var(--accent-h), 42%, 44%);
     height: 100vh;
     height: 100dvh;
     overflow-y: auto;
@@ -63,9 +62,10 @@
 .cardHeader { min-height: 0; }
 .cardTitleRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 .cardName { font-family: var(--font-logo); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.04em; }
-.recommendedBadge, .currentBadge { padding: 4px 8px; border-radius: var(--radius-sm); font-size: var(--text-2xs); font-weight: 600; }
-.recommendedBadge { border: 1px solid var(--tier-border); background: var(--surface); color: var(--tier-ink); }
-.currentBadge { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+/* Quiet labels: no box, just small text. */
+.recommendedBadge, .currentBadge { font-size: var(--text-2xs); font-weight: 600; }
+.recommendedBadge { color: var(--tier-ink); }
+.currentBadge { color: var(--text-muted); }
 .cardPricing { margin: 18px 0 22px; }
 .priceLine { display: flex; align-items: baseline; gap: 7px; }
 .priceAmount { font-family: var(--font-logo); font-size: 2.75rem; font-weight: 600; letter-spacing: -0.055em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -94,7 +94,19 @@
     transition: background 150ms, border-color 150ms;
 }
 .ctaBtn svg { width: 15px; height: 15px; }
-.ctaBtnPrimary { composes: primary from '../../components/ui/UpgradeActions.module.css'; background: var(--pricing-cta); border-color: var(--pricing-cta); color: #fff; }
+/* Plan action: filled with the plan's own colour, glossy top highlight and a soft coloured glow. */
+.card[data-tier="pro"] { --plan-fill-top: hsl(var(--accent-h), 82%, 66%); --plan-fill: hsl(var(--accent-h), 68%, 55%); --plan-on-fill: #fff; }
+.card[data-tier="analyst"] { --plan-fill-top: hsl(44, 96%, 62%); --plan-fill: hsl(36, 92%, 50%); --plan-on-fill: hsl(30, 70%, 12%); }
+.founderOffer { --plan-fill-top: hsl(var(--green-h), 58%, 46%); --plan-fill: hsl(var(--green-h), 66%, 34%); --plan-on-fill: #fff; }
+.ctaBtnPlan {
+    border-color: var(--plan-fill);
+    background: linear-gradient(180deg, var(--plan-fill-top), var(--plan-fill));
+    color: var(--plan-on-fill);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 8px -2px color-mix(in srgb, var(--plan-fill) 70%, transparent);
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.08);
+    transition: transform 150ms, box-shadow 150ms, filter 150ms;
+}
+.ctaBtnPlan:active:not(:disabled) { transform: translateY(0); filter: brightness(0.96); }
 .ctaBtn:disabled { cursor: default; color: var(--text-muted); background: var(--surface-alt); border-color: var(--border); }
 .ctaBtn[aria-busy="true"] { color: var(--text-primary); }
 .actionNote { margin-top: 10px; color: var(--text-muted); font-size: var(--text-xs); text-align: center; line-height: 1.6; }
@@ -142,7 +154,6 @@
 .founderTerms a { color: inherit; text-underline-offset: 3px; }
 .founderAction .priceAmount { font-size: 2.25rem; }
 .founderAction .priceLine { margin-bottom: 14px; }
-.ctaBtnAngel { background: var(--upgrade-accent); border-color: var(--upgrade-accent); color: var(--upgrade-on-accent); }
 
 .faqSection { display: grid; gap: 8px; padding: 26px 26px 8px; }
 .sectionHeading { display: flex; align-items: center; gap: 10px; }
@@ -171,8 +182,7 @@
 
 @media (hover: hover) {
     .ctaBtn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--text-muted); text-decoration: none; }
-    .ctaBtnPrimary:hover:not(:disabled) { background: var(--pricing-cta-hover); border-color: var(--pricing-cta-hover); }
-    .ctaBtnAngel:hover:not(:disabled) { background: var(--upgrade-accent-hover); border-color: var(--upgrade-accent-hover); }
+    .ctaBtnPlan:hover:not(:disabled) { background: linear-gradient(180deg, var(--plan-fill-top), var(--plan-fill)); border-color: var(--plan-fill); filter: brightness(1.06) saturate(1.05); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 6px 16px -4px color-mix(in srgb, var(--plan-fill) 75%, transparent); }
     .billingToggle button:hover:not([aria-pressed="true"]):not(:disabled) { color: var(--text-primary); }
     .faqItem summary:hover, .comparisonSection > summary:hover { color: var(--pricing-accent); }
     .footer a:hover { text-decoration: underline; }
@@ -234,6 +244,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .container *, .container *::before, .container *::after { animation: none !important; transition: none !important; }
+    .ctaBtnPlan:hover:not(:disabled) { transform: none; }
 }
 
 .cardName { color: var(--tier-ink, var(--text-primary)); }

@@ -57,13 +57,13 @@ export function PricingCard({
         : [`${tier.key}-billing`, actionNote && `${tier.key}-terms`].filter(Boolean).join(' ');
 
     const action = canManage ? (
-        <Link href="/account" className={styles.ctaBtn} title={isCurrent ? 'Manage your current plan' : `Switch to ${tier.name} from your account`}>
+        <Link href="/account" className={`${styles.ctaBtn} ${isCurrent ? '' : styles.ctaBtnPlan}`} title={isCurrent ? 'Manage your current plan' : `Switch to ${tier.name} from your account`}>
             {isCurrent ? 'Manage plan' : `Switch to ${tier.name}`} <LuArrowRight aria-hidden="true" />
         </Link>
     ) : (
         <button
             type="button"
-            className={`${styles.ctaBtn} ${isRecommended && !isCurrent ? styles.ctaBtnPrimary : ''} ${tier.isLifetime ? styles.ctaBtnAngel : ''}`}
+            className={`${styles.ctaBtn} ${isFree ? '' : styles.ctaBtnPlan}`}
             disabled={isDisabled}
             aria-busy={isLoading}
             aria-describedby={describedBy}
