@@ -21,6 +21,8 @@ import {
 import styles from './MapDrawTools.module.css';
 import { hasFeature, type UserTier } from '@/lib/entitlements';
 import { GatedButton } from '@/components/ui/FeatureGate';
+import { useDismiss, useCompactViewport } from './mapPanels';
+import { DRAW_PANEL_ID } from './MapActionTools';
 import { DragFriendlyFreehandLineStringMode } from './draw/DragFriendlyFreehandLineStringMode';
 import { tessellateFreehandCoordinates, type FreehandCoordinate } from './draw/freehandGeometry';
 import { TextMarker } from './draw/TextMarker';
@@ -41,6 +43,16 @@ interface MapDrawToolsProps {
 }
 
 const COLORS = ['#5f62ec', '#ef4444', '#10b981', '#f59e0b', '#3b82f6', '#ffffff', '#000000'];
+const COLOR_NAMES: Record<string, string> = {
+  '#5f62ec': 'Indigo',
+  '#ef4444': 'Red',
+  '#10b981': 'Green',
+  '#f59e0b': 'Amber',
+  '#3b82f6': 'Blue',
+  '#ffffff': 'White',
+  '#000000': 'Black',
+};
+const SIZE_NAMES: Record<number, string> = { 2: 'Thin', 4: 'Medium', 8: 'Thick' };
 const SIZES = [2, 4, 8];
 const MIN_DRAW_SIZE = 1;
 const MAX_DRAW_SIZE = 50;
@@ -146,9 +158,12 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
   }, [activeColor, activeSize, activeFill, activeFillOpacity, selectedFeatureId, userTier, textAnnotations]);
 
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const isCompact = useCompactViewport();
+  const isCompactRef = useRef(isCompact);
+  useEffect(() => { isCompactRef.current = isCompact; }, [isCompact]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth <= 860) {
+    if (isCompactRef.current) {
       setTimeout(() => {
         setIsCollapsed(true);
       }, 0);
@@ -160,7 +175,7 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
   const draggingRef = useRef({ isDragging: false, startX: 0, startY: 0, initialX: 0, initialY: 0 });
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (window.innerWidth <= 860 || e.button !== 0) return;
+    if (isCompactRef.current || e.button !== 0) return;
 
     const target = e.target as HTMLElement;
     const isInteractive = target.closest('button, input, select, textarea, label, [role="button"]');
@@ -231,6 +246,10 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Escape closes the panel while focus is in it. Map clicks never close it,
+  // because drawing happens on the map; other map panels replace it instead.
+  useDismiss(isOpen, [wrapperRef], () => onClose?.(), { outside: false, escape: 'inside' });
 
   const [measurement, setMeasurement] = useState<{ value: number; unit: string; type: 'area' | 'distance' } | null>(null);
 
@@ -1057,8 +1076,11 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
       {isOpen && (
         <div 
           ref={wrapperRef}
+          id={DRAW_PANEL_ID}
+          role="region"
+          aria-label="Draw and measure"
           className={styles.drawToolsWrapper}
-          style={position ? {
+          style={position && !isCompact ? {
             top: `${position.y}px`,
             left: `${position.x}px`,
             right: 'auto',
@@ -1072,12 +1094,12 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
             {/* Header / Collapse Toggle */}
             <div className={styles.panelHeader}>
               <div className={styles.panelTitle}>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
                   <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
                   <path d="M2 2l7.58 7.58"></path>
                 </svg>
-                <span className={styles.titleText}>
+                <span className={styles.titleText} aria-live="polite">
                   {isCollapsed && measurement ? (
                     <span className={styles.collapsedMeasurement}>
                       {measurement.type === 'area' ? 'Area' : 'Dist'}: {measurement.value.toFixed(2)} {measurement.unit}
@@ -1090,24 +1112,27 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
               <div className={styles.panelHeaderActions}>
                 <button 
                   className={styles.headerBtn} 
+                  type="button"
                   onClick={() => setIsCollapsed(!isCollapsed)} 
                   title={isCollapsed ? "Expand panel" : "Collapse panel"}
-                  aria-label={isCollapsed ? "Expand panel" : "Collapse panel"}
+                  aria-label={isCollapsed ? "Expand drawing tools" : "Collapse drawing tools"}
+                  aria-expanded={!isCollapsed}
                 >
                   {isCollapsed ? (
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6"/></svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                   ) : (
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6"/></svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
                   )}
                 </button>
                 {onClose && (
                   <button 
+                    type="button"
                     className={`${styles.headerBtn} ${styles.closeBtn}`} 
                     onClick={onClose} 
                     title="Close drawing tools"
                     aria-label="Close drawing tools"
                   >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                   </button>
                 )}
               </div>
@@ -1115,54 +1140,54 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
 
             {!isCollapsed && (
               <div className={styles.panelContent}>
-                {importError && <p role="alert">{importError}</p>}
+                {importError && <p className={styles.importError} role="alert">{importError}</p>}
                 {/* Section 1: Measurement */}
-                <div className={styles.section}>
-                  <div className={styles.sectionTitle}>Measure</div>
-                  <div className={styles.measurementBox}>
+                <div className={styles.section} role="group" aria-labelledby="draw-section-measure">
+                  <div id="draw-section-measure" className={styles.sectionTitle}>Measure</div>
+                  <div className={styles.measurementBox} role="status">
                     <div className={styles.measurementLabel}>{measurement?.type || 'Metrics'}</div>
                     {measurement ? `${measurement.value.toFixed(2)} ${measurement.unit}` : '0.00'}
                   </div>
                 </div>
 
                 {/* Section 2: Draw */}
-                <div className={styles.section}>
-                  <div className={styles.sectionTitle}>Draw</div>
+                <div className={styles.section} role="group" aria-labelledby="draw-section-tools">
+                  <div id="draw-section-tools" className={styles.sectionTitle}>Draw</div>
                   <div className={styles.grid}>
-                    <button className={`${styles.toolBtn} ${activeMode === 'select' ? styles.active : ''}`} onClick={() => setActiveMode('select')} title="Select and edit an existing drawing">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'select'} className={`${styles.toolBtn} ${activeMode === 'select' ? styles.active : ''}`} onClick={() => setActiveMode('select')} title="Select and edit an existing drawing">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
                       Select
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'polygon' ? styles.active : ''}`} onClick={() => setActiveMode('polygon')} title="Draw a polygon and measure its area">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 14l5-9 9 3 4 10-10 3-8-7z"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'polygon'} className={`${styles.toolBtn} ${activeMode === 'polygon' ? styles.active : ''}`} onClick={() => setActiveMode('polygon')} title="Draw a polygon and measure its area">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 14l5-9 9 3 4 10-10 3-8-7z"/></svg>
                       Area
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'linestring' ? styles.active : ''}`} onClick={() => setActiveMode('linestring')} title="Draw a line and measure its distance">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 21L21 3"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'linestring'} className={`${styles.toolBtn} ${activeMode === 'linestring' ? styles.active : ''}`} onClick={() => setActiveMode('linestring')} title="Draw a line and measure its distance">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 21L21 3"/></svg>
                       Ruler
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'rectangle' ? styles.active : ''}`} onClick={() => setActiveMode('rectangle')} title="Draw a rectangle and measure its area">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'rectangle'} className={`${styles.toolBtn} ${activeMode === 'rectangle' ? styles.active : ''}`} onClick={() => setActiveMode('rectangle')} title="Draw a rectangle and measure its area">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
                       Rect
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'circle' ? styles.active : ''}`} onClick={() => setActiveMode('circle')} title="Draw a circle and measure its area">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'circle'} className={`${styles.toolBtn} ${activeMode === 'circle' ? styles.active : ''}`} onClick={() => setActiveMode('circle')} title="Draw a circle and measure its area">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
                       Circle
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'point' ? styles.active : ''}`} onClick={() => setActiveMode('point')} title="Place a point marker on the map">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'point'} className={`${styles.toolBtn} ${activeMode === 'point' ? styles.active : ''}`} onClick={() => setActiveMode('point')} title="Place a point marker on the map">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                       Pin
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'freehand-linestring' ? styles.active : ''}`} onClick={() => setActiveMode('freehand-linestring')} title="Draw a freehand line on the map">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.58 7.58"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'freehand-linestring'} className={`${styles.toolBtn} ${activeMode === 'freehand-linestring' ? styles.active : ''}`} onClick={() => setActiveMode('freehand-linestring')} title="Draw a freehand line on the map">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.58 7.58"/></svg>
                       Sketch
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'text' ? styles.active : ''}`} onClick={() => setActiveMode('text')} title="Place a text annotation on the map">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+                    <button type="button" aria-pressed={activeMode === 'text'} className={`${styles.toolBtn} ${activeMode === 'text' ? styles.active : ''}`} onClick={() => setActiveMode('text')} title="Place a text annotation on the map">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
                       Text
                     </button>
-                    <button className={`${styles.toolBtn} ${activeMode === 'eraser' ? styles.active : ''}`} onClick={() => setActiveMode('eraser')} title="Remove a drawing from the map">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <button type="button" aria-pressed={activeMode === 'eraser'} className={`${styles.toolBtn} ${activeMode === 'eraser' ? styles.active : ''}`} onClick={() => setActiveMode('eraser')} title="Remove a drawing from the map">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
                         <path d="M22 21H7" />
                         <path d="m5 11 9 9" />
@@ -1173,17 +1198,19 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
                 </div>
 
                 {/* Section 3: Color */}
-                <div className={styles.section}>
-                  <div className={styles.sectionTitle}>Color</div>
+                <div className={styles.section} role="group" aria-labelledby="draw-section-color">
+                  <div id="draw-section-color" className={styles.sectionTitle}>Color</div>
                   <div className={styles.colors}>
                     {COLORS.map(c => (
                       <button
                         key={c}
+                        type="button"
                         className={`${styles.colorBtn} ${activeColor.toLowerCase() === c.toLowerCase() ? styles.active : ''}`}
                         style={{ backgroundColor: c }}
                         onClick={() => setActiveColor(c)}
-                        title={`Use ${c} as the draw color`}
-                        aria-label={`Use ${c} as the draw color`}
+                        title={`${COLOR_NAMES[c] ?? c} draw color`}
+                        aria-label={COLOR_NAMES[c] ?? c}
+                        aria-pressed={activeColor.toLowerCase() === c.toLowerCase()}
                       />
                     ))}
                     <label
@@ -1199,25 +1226,28 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
                         aria-label="Pick custom draw color"
                         title="Pick a custom draw color"
                       />
-                      <span className={styles.colorPickerGlyph}>+</span>
+                      <span className={styles.colorPickerGlyph} aria-hidden="true">+</span>
                     </label>
                   </div>
                 </div>
 
                  {/* Section 4: Size & Fill */}
-                <div className={styles.section}>
-                  <div className={styles.sectionTitle}>Style</div>
+                <div className={styles.section} role="group" aria-labelledby="draw-section-style">
+                  <div id="draw-section-style" className={styles.sectionTitle}>Style</div>
                   <div className={styles.styleRow}>
-                    <span className={styles.styleRowLabel}>Brush</span>
-                    <div className={styles.presetSizes}>
+                    <span id="draw-brush-label" className={styles.styleRowLabel}>Brush</span>
+                    <div className={styles.presetSizes} role="group" aria-labelledby="draw-brush-label">
                       {SIZES.map((sizeValue) => (
                         <button
                           key={sizeValue}
+                          type="button"
                           className={`${styles.sizeBtn} ${styles.sizeSymbolBtn} ${activeSize === sizeValue ? styles.active : ''}`}
                           onClick={() => setActiveSize(sizeValue)}
                           title={`Set draw size ${sizeValue}`}
+                          aria-label={`${SIZE_NAMES[sizeValue] ?? 'Custom'} brush, ${sizeValue} pixels`}
+                          aria-pressed={activeSize === sizeValue}
                         >
-                          <div className={styles.sizeIndicator} style={{ width: sizeValue * 1.5, height: sizeValue * 1.5 }} />
+                          <span className={styles.sizeIndicator} style={{ width: sizeValue * 1.5, height: sizeValue * 1.5 }} aria-hidden="true" />
                         </button>
                       ))}
                     </div>
@@ -1231,6 +1261,7 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
                         value={activeSize}
                         onChange={handleDrawSizeInputChange}
                         title="Custom draw size"
+                        aria-label="Brush size in pixels"
                       />
                       <span className={styles.unitLabel}>px</span>
                     </div>
@@ -1239,10 +1270,13 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
                     <span className={styles.styleRowLabel}>Fill</span>
                     <button
                       className={`${styles.sizeBtn} ${styles.fillBtn} ${activeFill ? styles.active : ''}`}
+                      type="button"
                       onClick={() => setActiveFill(!activeFill)}
                       title={`${activeFill ? 'Disable' : 'Enable'} shape fill`}
+                      aria-label="Fill shapes"
+                      aria-pressed={activeFill}
                     >
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill={activeFill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill={activeFill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                       </svg>
                     </button>
@@ -1256,6 +1290,7 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
                         value={activeFillOpacity}
                         onChange={handleOpacityInputChange}
                         title="Custom fill opacity (%)"
+                        aria-label="Fill opacity in percent"
                         disabled={!activeFill}
                       />
                       <span className={styles.unitLabel}>%</span>
@@ -1265,16 +1300,16 @@ export default function MapDrawTools({ mapRef, mapReady, isOpen, userTier = 'gue
 
                 {/* Section 5: Actions */}
                 <div className={styles.actions}>
-                  <button className={`${styles.actionBtn} ${styles.danger}`} onClick={handleClear} title="Remove all drawings and annotations from the map">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '4px', verticalAlign: 'middle' }}><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>
+                  <button type="button" className={`${styles.actionBtn} ${styles.danger}`} onClick={handleClear} title="Remove all drawings and annotations from the map">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '4px', verticalAlign: 'middle' }} aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>
                     Clear
                   </button>
                   <GatedButton className={styles.actionBtn} onClick={handleImport} allowed={hasFeature(userTier, 'geoJsonTransfer')} requiredTier="analyst" featureName="GeoJSON import" featureDescription="Bring geographic boundaries and annotations from a GeoJSON file into your map." title="Import drawings from a GeoJSON file">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '4px', verticalAlign: 'middle' }}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '4px', verticalAlign: 'middle' }} aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
                     Import
                   </GatedButton>
                   <GatedButton className={styles.actionBtn} onClick={handleExport} allowed={hasFeature(userTier, 'geoJsonTransfer')} requiredTier="analyst" featureName="GeoJSON export" featureDescription="Save your map drawings as GeoJSON to share or continue your work in other mapping tools." title="Export map drawings as a GeoJSON file">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '4px', verticalAlign: 'middle' }}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '4px', verticalAlign: 'middle' }} aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                     Export
                   </GatedButton>
                 </div>

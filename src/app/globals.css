@@ -22,13 +22,18 @@ html {
 
 body {
   font-family: var(--font-ui), system-ui, -apple-system, sans-serif;
-  background: #fafafa;
-  color: #111;
+  background: var(--surface-alt);
+  color: var(--text-primary);
   line-height: 1.5;
   height: 100vh; /* fallback */
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+/* Design tokens live on :root so html, ::backdrop and portals can all read them. */
+:root {
+  color-scheme: light;
 
   /* Fonts */
   --font-logo: var(--font-space-grotesk);
@@ -39,6 +44,7 @@ body {
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  --radius-pill: 999px;
 
   /* Spacing Tokens */
   --space-3xs: 2px;
@@ -52,7 +58,8 @@ body {
   --space-3xl: 32px;
 
   /* Typography Scale */
-  --text-3xs: 0.5625rem; /* 9px */
+  /* 11px is the floor: use it only for single-word badges/caps labels. */
+  --text-3xs: 0.6875rem; /* 11px (legacy alias, was 9px) */
   --text-2xs: 0.6875rem; /* 11px */
   --text-xs: 0.75rem;    /* 12px */
   --text-sm: 0.8125rem;  /* 13px */
@@ -70,14 +77,20 @@ body {
   --weight-semibold: 600;
   --weight-bold: 700;
   --weight-extrabold: 800;
+  --tracking-caps: 0.06em;
 
   /* HSL base channels for brand color: Indigo (#5f62ec) */
   --accent-h: 239;
   --accent-s: 79%;
   --accent-l: 65%;
   --accent: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
-  --accent-hover: hsl(var(--accent-h), var(--accent-s), calc(var(--accent-l) + 7%));
-  --accent-active: hsl(var(--accent-h), var(--accent-s), calc(var(--accent-l) - 8%));
+  /* Hover darkens so white-on-accent stays >= 4.5:1. */
+  --accent-hover: hsl(var(--accent-h), var(--accent-s), calc(var(--accent-l) - 5%));
+  --accent-active: hsl(var(--accent-h), var(--accent-s), calc(var(--accent-l) - 10%));
+  /* Accent used as text/icon colour (links, labels). Fills keep --accent. */
+  --accent-text: hsl(var(--accent-h), 70%, 55%);
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --focus-ring: color-mix(in srgb, var(--accent) 18%, transparent);
 
   /* Shared access, upgrade, pricing, and modal presentation. */
   --upgrade-accent: var(--text-primary);
@@ -87,6 +100,10 @@ body {
   --upgrade-tint: var(--surface-alt);
   --upgrade-border: color-mix(in srgb, var(--text-primary) 18%, var(--border));
   --upgrade-focus: var(--text-primary);
+  /* One primary-action language: monochrome for actions, accent for selection state. */
+  --btn-primary-bg: var(--upgrade-accent);
+  --btn-primary-fg: var(--upgrade-on-accent);
+  --btn-primary-hover: var(--upgrade-accent-hover);
   --modal-backdrop: rgba(8, 12, 22, 0.56);
   --modal-radius: 16px;
   --modal-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
@@ -123,7 +140,7 @@ body {
 
   --text-muted-h: 215;
   --text-muted-s: 16%;
-  --text-muted-l: 46%;
+  --text-muted-l: 42%;
   --text-muted: hsl(var(--text-muted-h), var(--text-muted-s), var(--text-muted-l));
 
   --surface-hover-h: 231;
@@ -146,6 +163,11 @@ body {
   --gold-l: 50%;
   --gold: hsl(var(--gold-h), var(--gold-s), var(--gold-l));
 
+  /* Readable status text (>= 4.5:1 on surface) */
+  --red-text: hsl(0, 72%, 42%);
+  --green-text: hsl(142, 72%, 27%);
+  --gold-text: hsl(32, 81%, 32%);
+
   /* Category colors as CSS variables (H, S, L component layout) */
   --cat-general: hsl(217, 91%, 60%);
   --cat-world: hsl(0, 72%, 51%);
@@ -156,12 +178,24 @@ body {
   --cat-science: hsl(161, 93%, 30%);
   --cat-health: hsl(262, 83%, 58%);
 
+  /* Elevation scale */
   --shadow-button: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --shadow-1: 0 1px 4px rgba(0, 0, 0, 0.08);          /* controls */
+  --shadow-2: 0 8px 24px rgba(15, 23, 42, 0.12);      /* popovers, panels */
+  --shadow-3: 0 24px 80px rgba(0, 0, 0, 0.28);        /* modals */
+
+  /* Stacking scale */
+  --z-control: 1000;
+  --z-sidebar: 1050;
+  --z-popover: 1100;
+  --z-panel: 2100;
+  --z-sheet: 2200;
+  --z-toast: 9000;
+  --z-modal: 10000;
 }
 
-[data-theme="dark"] body {
-  background: #0f1117;
-  color: #e5e7eb;
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
   /* HSL channels for Dark Mode */
   --surface-h: 226;
@@ -193,15 +227,22 @@ body {
   --surface-hover-l: 22%;
 
   --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 24px 80px rgba(0, 0, 0, 0.6);
+
+  /* Lighter accent for text on dark surfaces (~6:1). */
+  --accent-text: hsl(var(--accent-h), 90%, 78%);
+  --accent-tint: color-mix(in srgb, var(--accent) 22%, var(--surface));
+
+  --red-text: hsl(0, 90%, 72%);
+  --green-text: hsl(142, 65%, 58%);
+  --gold-text: hsl(38, 92%, 62%);
 }
 
 :where(a) {
-  color: #3b82f6; /* standard light blue (blue-500) */
+  color: var(--accent-text);
   text-decoration: underline;
-}
-
-:where([data-theme="dark"]) :where(a) {
-  color: #60a5fa; /* bright light blue for dark mode (blue-400) */
 }
 
 @media (hover: hover) {
@@ -301,7 +342,6 @@ body.is-resizing-sidebar * {
 @media (hover: hover) {
   .maplibregl-ctrl-group button:hover {
     background: var(--surface-hover) !important;
-    transform: scale(1.05);
     z-index: 1;
   }
 }
@@ -313,17 +353,15 @@ body.is-resizing-sidebar * {
 
 .maplibregl-ctrl-group button:active {
   background: var(--surface-alt) !important;
-  transform: scale(0.95);
+  transform: translateY(1px);
   transition: none !important;
 }
 
-.maplibregl-ctrl-group button:focus,
-.maplibregl-ctrl-group button:focus-visible {
-
-  box-shadow: none !important;
+.maplibregl-ctrl-group button:focus:not(:focus-visible) {
+  box-shadow: var(--shadow-button) !important;
 }
 
-@media (max-width: 860px) {
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
   .maplibregl-ctrl-group button {
     width: 44px !important;
     height: 44px !important;
@@ -340,8 +378,45 @@ body.is-resizing-sidebar * {
 }
 
 
+/*
+ * Expose the mobile tab-bar height on :root while the map app is mounted, so
+ * fixed overlays rendered outside .appLayout (cookie banner, PWA prompt) can
+ * sit above it. Matches the compact query in Layout.module.css.
+ */
+:root { --mobile-nav-height: 0px; }
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
+  :root:has([data-app-layout]) {
+    --mobile-nav-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Utility: hide visually but keep available to assistive tech. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Respect the OS "reduce motion" setting everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Keep keyboard position visible even when individual controls reset styles. */
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent) !important;
+  outline: 2px solid var(--accent-text) !important;
   outline-offset: 3px;
 }

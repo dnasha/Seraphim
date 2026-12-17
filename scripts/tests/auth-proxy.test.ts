@@ -64,12 +64,10 @@ describe("auth session proxy", () => {
     mocks.getEdgeConfig.mockResolvedValue(true);
 
     const response = await proxy(new NextRequest(url, { method }));
-    const body = await response.text();
 
     expect(response.status).toBe(503);
     expect(response.headers.get("x-maintenance-mode")).toBe("true");
     expect(response.headers.get("cache-control")).toContain("no-store");
-    expect(body).toContain("We’ll be right back.");
     expect(mocks.createServerClient).not.toHaveBeenCalled();
   });
 

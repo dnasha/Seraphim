@@ -8,7 +8,7 @@
 .overlay {
     position: absolute;
     inset: 0;
-    z-index: 900;
+    z-index: calc(var(--z-control) - 100); /* Under map controls */
     padding: var(--space-lg);
     /* A flat scrim avoids compositing a blur over the WebGL canvas. */
     background: hsla(var(--surface-alt-h), var(--surface-alt-s), var(--surface-alt-l), 0.8);
@@ -19,7 +19,7 @@
     left: max(var(--space-lg), env(safe-area-inset-left));
     right: max(var(--space-lg), env(safe-area-inset-right));
     bottom: calc(var(--mobile-nav-height, 0px) + max(var(--space-lg), calc(env(safe-area-inset-bottom) + 12px)));
-    z-index: 1100;
+    z-index: var(--z-popover);
 }
 
 .page {
@@ -45,7 +45,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    box-shadow: 0 4px 6px -4px rgba(15, 23, 42, 0.08), 0 16px 40px -12px rgba(15, 23, 42, 0.2);
+    box-shadow: var(--shadow-2);
     animation: notice-in 160ms ease-out;
 }
 
@@ -180,7 +180,7 @@
 
 .action:focus-visible,
 .dismiss:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-text);
     outline-offset: 3px;
 }
 

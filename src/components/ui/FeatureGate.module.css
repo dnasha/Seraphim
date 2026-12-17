@@ -1,7 +1,7 @@
 /* Access borders and keyboard focus have distinct treatments. */
 .lockedControl[data-access-tier] { gap: 5px; border-color: var(--tier-border); box-shadow: none; cursor: pointer; }
 .lockIcon { flex: 0 0 11px; width: 11px; height: 11px; color: var(--tier-ink); }
-.badgeControl { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 32px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; font: inherit; cursor: pointer; }
+.badgeControl { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 32px; flex-shrink: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; cursor: pointer; }
 .lockedControl:focus-visible, .badgeControl:focus-visible { outline: 2px solid var(--upgrade-focus); outline-offset: 3px; }
 @media (hover: hover) {
   .lockedControl[data-access-tier]:hover { border-color: var(--tier-ink); }

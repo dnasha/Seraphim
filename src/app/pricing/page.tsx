@@ -12,7 +12,7 @@ const PRICING_DESCRIPTION =
   'Compare Seraphim plans for live global event monitoring, deeper history, advanced filters, intelligence overlays, and investigation tools.';
 
 export const metadata = createPageMetadata({
-  title: 'Pricing & Plans',
+  title: 'Pricing',
   description: PRICING_DESCRIPTION,
   path: '/pricing',
 });

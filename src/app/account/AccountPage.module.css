@@ -18,28 +18,15 @@
 .main {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding-top: 38px;
-}
-
-.pageHeading h1 {
-  font-size: clamp(1.75rem, 4vw, 2rem);
-  line-height: 1.25;
-  letter-spacing: -0.045em;
-  font-weight: 650;
-  margin-bottom: 8px;
-}
-
-.pageHeading p {
-  color: var(--text-muted);
-  font-size: 0.875rem;
+  gap: 16px;
+  padding-top: 24px;
 }
 
 .section {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 26px;
+  padding: 24px;
   min-width: 0;
 }
 
@@ -111,7 +98,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   align-items: start;
-  gap: 24px;
+  gap: 16px;
 }
 
 .sectionHeading {
@@ -154,10 +141,10 @@
 .planName { color: var(--tier-ink, var(--text-primary)); }
 
 .statusBadge {
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   background: var(--surface-alt);
   padding: 3px 9px;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: capitalize;
 }
@@ -313,12 +300,12 @@ details[open] > .settingSummary .chevron {
 }
 
 .button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: #fff;
+  background: var(--btn-primary-bg, var(--upgrade-accent));
+  color: var(--btn-primary-fg, var(--upgrade-on-accent));
   font: inherit;
   font-weight: 550;
   font-size: 0.8125rem;
@@ -354,7 +341,7 @@ details[open] > .settingSummary .chevron {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.8125rem;
@@ -387,7 +374,8 @@ details[open] > .settingSummary .chevron {
 }
 
 .dangerButton {
-  background: var(--red);
+  background: #dc2626; /* red-600: white text 4.8:1 in both themes */
+  color: #fff;
 }
 
 .message {
@@ -434,8 +422,8 @@ details[open] > .settingSummary .chevron {
   gap: 6px;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-alt);
@@ -465,11 +453,11 @@ details[open] > .settingSummary .chevron {
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  border-top: 1px solid var(--border);
-  margin-top: 32px;
-  padding: 24px 0 32px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 8px 0 28px;
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .footerLinks {
@@ -549,7 +537,7 @@ details[open] > .settingSummary .chevron {
 }
 
 .container :is(a, button, input, summary):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 4px;
 }
 
@@ -562,7 +550,7 @@ details[open] > .settingSummary .chevron {
 
 @media (hover: hover) {
   .button:hover:not(:disabled) {
-    background: var(--accent-hover);
+    background: var(--btn-primary-hover, var(--upgrade-accent-hover));
     text-decoration: none;
   }
 
@@ -571,11 +559,11 @@ details[open] > .settingSummary .chevron {
   }
 
   .dangerButton:hover:not(:disabled) {
-    background: #dc2626;
+    background: #b91c1c;
   }
 
   .settingSummary:hover .settingTitle {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   .link:hover, .footerLinks a:hover {
@@ -614,9 +602,15 @@ details[open] > .settingSummary .chevron {
 }
 
 @media (max-width: 420px) {
+  /* Badge stays top-right, level with the name; the text column wraps instead. */
   .profileSection {
     align-items: flex-start;
-    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .profileSection > :last-child {
+    flex-shrink: 0;
+    margin-top: 2px;
   }
 
   .profileRow {

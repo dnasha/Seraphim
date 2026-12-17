@@ -18,6 +18,29 @@ import type { AngelStatus } from './auth/profileCache';
 import { useUserProfile, normalizeUserTier } from './auth/profileCache';
 import { useStripeCheckoutPoll } from './auth/stripePoll';
 import { useAuthModalState } from '@/hooks/useAuthModalState';
+import { DEV_BYPASS_EMAIL, DEV_BYPASS_USER_ID, getDevBypassTier } from '@/lib/devAuthBypass';
+
+function createDevBypassSession(): Session {
+    const now = new Date().toISOString();
+    const user = {
+        id: DEV_BYPASS_USER_ID,
+        aud: 'authenticated',
+        role: 'authenticated',
+        email: DEV_BYPASS_EMAIL,
+        app_metadata: { provider: 'email' },
+        user_metadata: { full_name: 'Dev User' },
+        created_at: now,
+        updated_at: now,
+    } as User;
+    return {
+        access_token: 'dev-bypass',
+        refresh_token: 'dev-bypass',
+        token_type: 'bearer',
+        expires_in: 3600,
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user,
+    };
+}
 
 const GUEST_STORAGE_KEY = 'seraphim_guest_mode';
 
@@ -101,6 +124,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // pages and paid filters to redirect/reset during cold navigation.
         let activeSubscription: { unsubscribe: () => void } | null = null;
         let isUnmounted = false;
+
+        const devTier = getDevBypassTier();
+        if (devTier) {
+            // Local `next dev` only: sign in as a fake user with the configured tier.
+            const devSession = createDevBypassSession();
+            console.warn('[AuthProvider] DEV AUTH BYPASS active as', devTier);
+            const timer = setTimeout(() => {
+                if (isUnmounted) return;
+                setSession(devSession);
+                setUser(devSession.user);
+                setIsGuest(false);
+                setUserTier(devTier);
+                setSubscriptionStatus(devTier === 'free' ? null : 'active');
+                setAngelStatus(devTier === 'angel' ? 'active' : null);
+                setTierLoading(false);
+                setIsLoading(false);
+            }, 0);
+            return () => { isUnmounted = true; clearTimeout(timer); };
+        }
 
         const initializeAuth = async () => {
             log('[AuthProvider] Starting background initializeAuth...');

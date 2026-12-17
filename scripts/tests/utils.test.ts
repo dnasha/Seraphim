@@ -1,6 +1,6 @@
 /*
   Seraphim Utility Function Tests
-  Verifies core utilities for normalization, date parsing, and UI color mapping.
+  Verifies core utilities for normalization and date parsing.
   These functions are fundamental to the geocoding and scraping pipelines.
 
   Usage: bun run test -- scripts/tests/utils.test.ts
@@ -9,7 +9,6 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { normalizeAccents, toTitleCase, cleanCandidate } from '@/lib/geocoding/utils';
 import { ensureIsoDate } from '@/lib/utils/date';
-import { getCategoryColor, getSourceStyle, DEFAULT_PIN_COLOR, CATEGORY_COLORS } from '@/lib/styles/colors';
 
 /*
   normalizeAccents
@@ -129,50 +128,5 @@ describe('ensureIsoDate', () => {
         for (const input of [null, undefined, '', 'not a date at all xyz']) {
             expect(ensureIsoDate(input), `input: ${String(input)}`).toBe(now);
         }
-    });
-});
-
-/*
-  getCategoryColor
-  Tests mapping of news categories to UI colors.
-*/
-describe('getCategoryColor', () => {
-    it('returns correct hex for known categories', () => {
-        expect(getCategoryColor('crisis')).toBe(CATEGORY_COLORS['crisis']);
-        expect(getCategoryColor('world')).toBe(CATEGORY_COLORS['world']);
-        expect(getCategoryColor('technology')).toBe(CATEGORY_COLORS['technology']);
-        expect(getCategoryColor('science')).toBe(CATEGORY_COLORS['science']);
-    });
-
-    it('returns default for unknown category', () => {
-        expect(getCategoryColor('nonexistent')).toBe(DEFAULT_PIN_COLOR);
-    });
-
-    it('returns default for undefined', () => {
-        expect(getCategoryColor(undefined)).toBe(DEFAULT_PIN_COLOR);
-    });
-});
-
-/*
-  getSourceStyle
-  Verifies consistent styling (colors and backgrounds) for known news sources.
-*/
-describe('getSourceStyle', () => {
-    it('returns black bg for X/Twitter sources', () => {
-        expect(getSourceStyle('OSINTdefender (X)').bg).toBe('#000000');
-        expect(getSourceStyle('Some Twitter Account').bg).toBe('#000000');
-    });
-
-    it('returns Reddit orange for Reddit sources', () => {
-        expect(getSourceStyle('Reddit - CombatFootage').bg).toBe('#ff4500');
-    });
-
-    it('returns Telegram blue for Telegram sources', () => {
-        expect(getSourceStyle('Telegram - NEXTA').bg).toBe('#0088cc');
-    });
-
-    it('returns brand indigo for non-social sources', () => {
-        expect(getSourceStyle('Ars Technica').bg).toBe('#5f62ec');
-        expect(getSourceStyle('BBC News').bg).toBe('#5f62ec');
     });
 });

@@ -1,4 +1,4 @@
-/* MapSettings.module.css - Settings gear button, panel, style grid, and toggle switch styling */
+/* MapSettings.module.css - Help and settings buttons, settings panel and style grid */
 
 .mapSettingsArea {
   position: absolute;
@@ -11,7 +11,7 @@
 
 .mapSettingsBtn {
   position: relative;
-  z-index: 1000;
+  z-index: var(--z-control);
   width: 42px;
   height: 42px;
   border-radius: var(--radius-md);
@@ -22,33 +22,28 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-1);
   transition:
-    background 0.15s,
-    transform 0.15s;
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
 }
 
 @media (hover: hover) {
   .mapSettingsBtn:hover {
     background: var(--surface-hover);
-    transform: scale(1.05);
+    border-color: var(--text-muted);
   }
 }
 
-.mapSettingsBtn:focus {
-
-}
-
 .mapSettingsBtn:active {
-  transform: scale(0.95);
+  transform: translateY(1px);
   box-shadow: none;
 }
 
-.disabled {
-  opacity: 0.4;
-  pointer-events: none;
-  user-select: none;
-  filter: grayscale(1);
+.mapSettingsBtnActive {
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .btnBadgeDot {
@@ -60,20 +55,22 @@
   background-color: var(--accent);
   border-radius: 50%;
   border: 1.5px solid var(--surface);
-  box-shadow: 0 0 4px rgba(99, 102, 241, 0.4);
 }
 
 /* Settings panel layout and animation */
 .mapSettingsPanel {
   position: absolute;
-  z-index: 1100;
+  z-index: var(--z-popover);
   top: 0;
   right: 50px;
-  width: 260px;
+  width: 272px;
+  max-height: calc(100dvh - var(--mobile-nav-height, 0px) - 2 * max(12px, env(safe-area-inset-top)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow-2);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -99,17 +96,17 @@
 }
 
 .settingsLabel {
-  font-size: 0.65rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
   color: var(--text-muted);
 }
 
 .settingsStyleGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 8px;
 }
 
 .settingsStyleBtn {
@@ -120,12 +117,18 @@
   border-radius: var(--radius-md);
   background: var(--surface-alt);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
   overflow: hidden;
   align-items: center;
+  font: inherit;
+}
+
+.settingsStyleBtn:active {
+  transform: translateY(1px);
 }
 
 .previewImgWrapper {
+  display: block;
   width: 100%;
   height: 56px;
   border-radius: var(--radius-sm);
@@ -135,10 +138,10 @@
 }
 
 .previewImg {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.25s ease;
 }
 
 .previewLabel {
@@ -146,9 +149,9 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px 4px;
   margin-top: 4px;
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--text-secondary);
   transition: color 0.15s ease;
@@ -158,26 +161,26 @@
 
 @media (hover: hover) {
   .settingsStyleBtn:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  }
-  .settingsStyleBtn:hover .previewImg {
-    transform: scale(1.08);
-  }
-  .settingsStyleBtn:hover .previewLabel {
-    color: var(--accent);
+    border-color: var(--text-muted);
+    background: var(--surface-hover);
   }
 }
 
 .settingsStyleBtnActive {
-  background: var(--surface);
+  background: var(--accent-tint);
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+@media (hover: hover) {
+  .settingsStyleBtnActive:hover {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+  }
+}
+
 .settingsStyleBtnActive .previewLabel {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -190,63 +193,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: pointer;
   width: 100%;
-  border: 0;
-  background: transparent;
   padding: 4px 0;
   gap: 10px;
   min-height: 36px;
-  text-align: left;
-  font: inherit;
 }
 
 .settingsToggleLabel {
-  font-size: 0.8125rem;
+  flex: 1;
+  font-size: var(--text-sm);
   color: var(--text-primary);
-}
-
-.toggleSwitch {
-  width: 38px;
-  height: 20px;
-  border-radius: var(--radius-sm);
-  background: var(--border);
-  position: relative;
   cursor: pointer;
-  transition: background 0.2s;
-  border: 0;
-  padding: 0;
 }
 
-.toggleSwitchOn {
-  background: var(--accent);
-}
-
-.toggleKnob {
-  width: 16px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--surface);
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  transition: transform 0.2s;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.toggleSwitchOn .toggleKnob {
-  transform: translateX(18px);
-}
-
-/* Responsive adjustments */
-@media (max-width: 860px) {
+/* Compact (phones, short landscape): larger targets, panel fits the viewport. */
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
   .mapSettingsBtn {
     width: 44px;
     height: 44px;
   }
   .mapSettingsPanel {
     right: 52px;
-    width: min(260px, 75vw);
+    width: min(272px, calc(100vw - 52px - 2 * max(12px, env(safe-area-inset-right))));
+  }
+  .settingsToggle {
+    min-height: 44px;
   }
 }
-

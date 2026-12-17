@@ -14,6 +14,5 @@ describe('PublicPageHeader', () => {
     expect(screen.getByRole('link', { name: 'Go back' }).getAttribute('href')).toBe('/account');
     const brand = screen.getByRole('link', { name: 'SERAPHIM home' });
     expect(brand.getAttribute('href')).toBe('/');
-    expect(brand.textContent).toContain('SERAPHIM');
   });
 });

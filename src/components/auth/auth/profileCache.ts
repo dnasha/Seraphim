@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { User, Session, SupabaseClient } from '@supabase/supabase-js';
 import type { UserTier } from '@/components/ui/TierBadge';
+import { getDevBypassTier } from '@/lib/devAuthBypass';
 
 export type TierSource = 'billing' | 'override';
 export type AngelStatus = 'active' | 'dispute_pending' | 'revoked';
@@ -68,11 +69,14 @@ export function useUserProfile(supabase: SupabaseClient, user: User | null) {
         if (isInitialLoad) setTierLoading(true);
 
         try {
-            let session = sessionPassed;
-            if (session === undefined) session = (await supabase.auth.getSession()).data.session;
-            if (!session || session.user.id !== userId) {
-                resetProfile();
-                return undefined;
+            // The local dev auth bypass has no real Supabase session to check.
+            if (!getDevBypassTier()) {
+                let session = sessionPassed;
+                if (session === undefined) session = (await supabase.auth.getSession()).data.session;
+                if (!session || session.user.id !== userId) {
+                    resetProfile();
+                    return undefined;
+                }
             }
 
             const controller = new AbortController();

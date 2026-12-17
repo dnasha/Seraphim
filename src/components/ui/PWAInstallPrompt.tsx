@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
+import { getPrivacyConsent, PRIVACY_CONSENT_EVENT } from '@/lib/privacyConsent';
 import { mergePwaDismissals, readPwaDismissal, writePwaDismissal, PWA_COOLDOWN_MS, PWA_DISMISS_LIMIT, type PwaDismissal } from '@/lib/pwaPreferences';
+import { BrandMark } from './Brand';
 import styles from './PWAInstallPrompt.module.css';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -11,6 +13,19 @@ interface BeforeInstallPromptEvent extends Event {
     platform: string;
   }>;
   prompt(): Promise<void>;
+}
+
+/** Dispatched by CookieConsent with `detail: boolean` when the banner shows/hides. */
+const PRIVACY_BANNER_EVENT = `${PRIVACY_CONSENT_EVENT}:banner`;
+
+/** The install prompt waits until the cookie choice is made so the two never stack. */
+function readConsentResolved() {
+  try {
+    return getPrivacyConsent() !== null;
+  } catch {
+    // Storage is blocked: no consent banner can persist either, so don't wait on it.
+    return true;
+  }
 }
 
 interface PWAInstallPromptProps {
@@ -44,13 +59,31 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
   const [showIOSInstructions, setShowIOSInstructions] = useState(false);
   const [localDismissal, setLocalDismissal] = useState(() => readPwaDismissal(userId));
   const [visitStartedAt] = useState(() => Date.now());
+  const [consentResolved, setConsentResolved] = useState(readConsentResolved);
+  const titleId = useId();
   const dismissal = mergePwaDismissals(localDismissal, preferences ?? {});
   const { pwaDismissCount, pwaLastDismissedAt } = dismissal;
   const suppressed = pwaDismissCount >= PWA_DISMISS_LIMIT
     || (pwaLastDismissedAt > 0 && visitStartedAt - pwaLastDismissedAt < PWA_COOLDOWN_MS);
 
   useEffect(() => {
-    if (!ready || suppressed) return;
+    const recheck = () => setConsentResolved(readConsentResolved());
+    const handleBanner = (event: Event) => {
+      if ((event as CustomEvent<boolean>).detail) setConsentResolved(false);
+      else recheck();
+    };
+    window.addEventListener(PRIVACY_CONSENT_EVENT, recheck);
+    window.addEventListener(PRIVACY_BANNER_EVENT, handleBanner);
+    window.addEventListener('storage', recheck);
+    return () => {
+      window.removeEventListener(PRIVACY_CONSENT_EVENT, recheck);
+      window.removeEventListener(PRIVACY_BANNER_EVENT, handleBanner);
+      window.removeEventListener('storage', recheck);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || suppressed || !consentResolved) return;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches
       || (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (isStandalone) return;
@@ -67,7 +100,7 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
       setIsVisible(true);
     }, isIOS ? 6000 : 5000);
     return () => clearTimeout(timer);
-  }, [ready, suppressed, deferredPrompt, pwaDismissCount, pwaLastDismissedAt, userId]);
+  }, [ready, suppressed, consentResolved, deferredPrompt, pwaDismissCount, pwaLastDismissedAt, userId]);
 
   useEffect(() => {
     const handleStorage = () => setLocalDismissal(current => mergePwaDismissals(current, readPwaDismissal(userId)));
@@ -101,23 +134,18 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
     clearPrompt();
   };
 
-  if (!isVisible || !ready || suppressed) return null;
+  if (!isVisible || !ready || suppressed || !consentResolved) return null;
 
   return (
-    <div className={styles.pwaPromptContainer} role="alert">
+    <div className={styles.pwaPromptContainer} role="region" aria-labelledby={titleId}>
       {!showIOSInstructions ? (
         <div className={styles.pwaBanner}>
           <div className={styles.pwaBrandInfo}>
             <div className={styles.pwaLogoWrapper}>
-              <svg viewBox="0 0 200 200" fill="none" className={styles.pwaLogo} xmlns="http://www.w3.org/2000/svg">
-                <path d="M100 110.528L125 83.5281H75L100 110.528Z" fill="var(--accent)" />
-                <path d="M99.2662 19.3206C99.662 18.8931 100.338 18.8931 100.734 19.3206L149.734 72.2406C149.905 72.4254 150 72.6681 150 72.92V126.136C150 126.388 149.905 126.631 149.734 126.816L100.734 179.736C100.338 180.163 99.662 180.163 99.2662 179.736L50.2662 126.816C50.0951 126.631 50 126.388 50 126.136V72.92C50 72.6681 50.0951 72.4254 50.2662 72.2406L99.2662 19.3206Z" stroke="var(--accent)" strokeWidth="12" />
-                <path d="M100 110.528L125 83.5281H75L100 110.528Z" stroke="var(--accent)" strokeWidth="12" />
-              </svg>
+              <BrandMark className={styles.pwaLogo} />
             </div>
             <div className={styles.pwaTextWrapper}>
-              <h3>Add Seraphim to Home Screen</h3>
-              <p>Install Seraphim for a fast, full-screen standalone OSINT dashboard experience.</p>
+              <h2 id={titleId}>Install Seraphim as an app</h2>
             </div>
           </div>
           <div className={styles.pwaActions}>
@@ -125,26 +153,25 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
               Later
             </button>
             <button className={styles.installBtn} onClick={handleInstallClick} title="Install Seraphim as an app on this device">
-              Install Now
+              Install
             </button>
           </div>
         </div>
       ) : (
         <div className={styles.iosInstructionsCard}>
           <div className={styles.iosHeader}>
-            <h3>Install Seraphim on iOS</h3>
+            <h2 id={titleId}>Install Seraphim on iOS</h2>
             <button className={styles.iosCloseBtn} onClick={handleDismiss} aria-label="Close instructions" title="Close the iOS installation instructions">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
             </button>
           </div>
-          <p className={styles.iosSub}>Safari does not support direct installation. Please follow these manual steps to add Seraphim to your Home Screen:</p>
           <ol className={styles.iosSteps}>
             <li>
-              <span>1.</span> Tap the <strong>Share</strong> button in Safari&apos;s bottom toolbar.
+              <span aria-hidden="true">1.</span> Tap the <strong>Share</strong> button in Safari&apos;s bottom toolbar.
               <div className={styles.iosIconVisual}>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <rect x="5" y="11" width="14" height="10" rx="2" />
                   <path d="M12 2v12M8 6l4-4 4 4" />
                 </svg>
@@ -152,9 +179,9 @@ function InstallPromptContent({ userId, ready, preferences, onPreferencesChange,
               </div>
             </li>
             <li>
-              <span>2.</span> Scroll down the sharing menu and select <strong>Add to Home Screen</strong>.
+              <span aria-hidden="true">2.</span> Scroll down the sharing menu and select <strong>Add to Home Screen</strong>.
               <div className={styles.iosIconVisual}>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <rect x="3" y="3" width="18" height="18" rx="2" />
                   <path d="M12 8v8M8 12h8" />
                 </svg>

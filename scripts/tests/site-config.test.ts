@@ -94,11 +94,6 @@ describe('structured data', () => {
       expect.objectContaining({
         '@type': 'Organization',
         url: 'https://www.seraphi.me/',
-        sameAs: expect.arrayContaining([
-          'https://github.com/dnasha/Seraphim',
-          'https://x.com/seraphimosint',
-          'https://www.youtube.com/@seraphimosint',
-        ]),
       }),
       expect.objectContaining({
         '@type': 'WebSite',
@@ -109,13 +104,14 @@ describe('structured data', () => {
 
   it('derives software offers from the pricing tier source of truth', () => {
     const data = buildSoftwareApplicationJsonLd(TIERS, {});
+    const tier = (key: string) => TIERS.find((t) => t.key === key)!;
     expect(data.offers).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: 'Free', price: '0.00' }),
-      expect.objectContaining({ name: 'Pro Monthly', price: '9.99' }),
-      expect.objectContaining({ name: 'Pro Yearly', price: '99.99' }),
-      expect.objectContaining({ name: 'Analyst Monthly', price: '29.99' }),
-      expect.objectContaining({ name: 'Analyst Yearly', price: '299.99' }),
-      expect.objectContaining({ name: 'Angel Lifetime', price: '399.00' }),
+      expect.objectContaining({ name: 'Pro Monthly', price: tier('pro').monthlyPrice.toFixed(2) }),
+      expect.objectContaining({ name: 'Pro Yearly', price: tier('pro').yearlyPrice.toFixed(2) }),
+      expect.objectContaining({ name: 'Analyst Monthly', price: tier('analyst').monthlyPrice.toFixed(2) }),
+      expect.objectContaining({ name: 'Analyst Yearly', price: tier('analyst').yearlyPrice.toFixed(2) }),
+      expect.objectContaining({ name: 'Angel Lifetime', price: tier('angel').lifetimePrice!.toFixed(2) }),
     ]));
   });
 

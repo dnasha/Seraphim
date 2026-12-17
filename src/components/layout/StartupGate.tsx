@@ -6,6 +6,9 @@ import styles from './StartupScreen.module.css';
 
 export type MapLoadState = 'loading' | 'ready' | 'error';
 
+/** Only offer the slow-connection escape after a real stall, not a routine cold load. */
+const SLOW_STARTUP_MS = 8_000;
+
 const subscribe = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
@@ -41,7 +44,7 @@ export default function StartupGate({ sessionReady, storiesReady, mapState, hasE
 
     useEffect(() => {
         if (revealed) return;
-        const timer = setTimeout(() => setSlow(true), 8_000);
+        const timer = setTimeout(() => setSlow(true), SLOW_STARTUP_MS);
         return () => clearTimeout(timer);
     }, [revealed]);
 
@@ -62,7 +65,14 @@ export default function StartupGate({ sessionReady, storiesReady, mapState, hasE
         return () => cancelAnimationFrame(frame);
     }, [failed, ready, revealed]);
 
-    const progress = !hydrated ? 10 : ready ? 100 : 10 + (sessionReady ? 25 : 0) + (storiesReady ? 25 : 0) + (mapState === 'ready' ? 35 : 0);
+    // The bar tracks the step named in the message (session -> stories -> map),
+    // with a little credit for work that finished out of order.
+    const mapReady = mapState === 'ready';
+    const progress = !hydrated ? 10
+        : ready ? 100
+            : !sessionReady ? 10 + (storiesReady ? 10 : 0) + (mapReady ? 10 : 0)
+                : !storiesReady ? 40 + (mapReady ? 20 : 0)
+                    : 75;
     const message = !hydrated || !sessionReady ? 'Preparing your view' : !storiesReady ? 'Loading the latest stories' : 'Rendering the map';
 
     return (

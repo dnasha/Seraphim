@@ -1,42 +1,42 @@
 .pwaPromptContainer {
   position: fixed;
-  bottom: calc(24px + var(--mobile-nav-height, 0px));
-  right: 24px;
-  z-index: 9999;
+  bottom: calc(var(--space-2xl) + var(--mobile-nav-height, 0px));
+  right: var(--space-2xl);
+  z-index: var(--z-toast, 9000);
   width: 420px;
   max-width: calc(100vw - 48px);
   background: color-mix(in srgb, var(--surface) 95%, transparent);
   backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 0 20px color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: var(--shadow-2);
   color: var(--text-primary);
   font-family: var(--font-ui), sans-serif;
   overflow: hidden;
-  animation: slideInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+  animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes slideInUp {
   from {
-    transform: translateY(100px) scale(0.95);
+    transform: translateY(24px);
     opacity: 0;
   }
   to {
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
     opacity: 1;
   }
 }
 
-/* 1. Android/Chrome Banner UI */
+/* 1. Android/Chrome banner */
 .pwaBanner {
-  padding: 20px;
+  padding: var(--space-xl);
 }
 
 .pwaBrandInfo {
   display: flex;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
 }
 
 .pwaLogoWrapper {
@@ -44,141 +44,144 @@
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .pwaLogo {
-  width: 32px;
+  width: 22px;
   height: 32px;
 }
 
-.pwaTextWrapper h3 {
-  margin: 0 0 6px 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.pwaTextWrapper p {
+.pwaTextWrapper h2 {
   margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: var(--text-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 .pwaActions {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
+  gap: var(--space-md);
 }
 
 .dismissBtn,
-.installBtn {
+.installBtn,
+.iosDoneBtn {
+  min-height: 40px;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
   font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .dismissBtn {
   background: transparent;
   border: 1px solid var(--border);
-  color: var(--text-muted);
-}
-
-.dismissBtn:hover {
-  background: var(--surface-hover);
   color: var(--text-primary);
-  border-color: color-mix(in srgb, var(--text-muted) 30%, transparent);
 }
 
-.installBtn {
-  background: var(--accent);
-  border: none;
-  color: #ffffff;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
+.installBtn,
+.iosDoneBtn {
+  background: var(--btn-primary-bg, var(--upgrade-accent));
+  border: 1px solid var(--btn-primary-bg, var(--upgrade-accent));
+  color: var(--btn-primary-fg, var(--upgrade-on-accent));
 }
 
-.installBtn:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent);
+.dismissBtn:focus-visible,
+.installBtn:focus-visible,
+.iosDoneBtn:focus-visible,
+.iosCloseBtn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
 }
 
-.installBtn:active {
-  transform: translateY(0);
+@media (hover: hover) {
+  .dismissBtn:hover {
+    background: var(--surface-hover);
+    border-color: var(--text-muted);
+  }
+
+  .installBtn:hover,
+  .iosDoneBtn:hover {
+    background: var(--btn-primary-hover, var(--upgrade-accent-hover));
+    border-color: var(--btn-primary-hover, var(--upgrade-accent-hover));
+  }
+
+  .iosCloseBtn:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
 }
 
-/* 2. iOS Instructions UI */
+.dismissBtn:active,
+.installBtn:active,
+.iosDoneBtn:active {
+  transform: translateY(1px);
+}
+
+/* 2. iOS instructions */
 .iosInstructionsCard {
-  padding: 20px;
+  padding: var(--space-xl);
 }
 
 .iosHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  gap: var(--space-sm);
+  margin: -10px -10px var(--space-md) 0;
 }
 
-.iosHeader h3 {
+.iosHeader h2 {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   color: var(--text-primary);
 }
 
 .iosCloseBtn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-}
-
-.iosCloseBtn:hover {
-  background: var(--surface-hover);
-  color: var(--text-primary);
-}
-
-.iosSub {
-  margin: 0 0 16px 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s;
 }
 
 .iosSteps {
   list-style: none;
   padding: 0;
-  margin: 0 0 20px 0;
+  margin: 0 0 var(--space-xl) 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-lg);
 }
 
 .iosSteps li {
-  font-size: 0.85rem;
-  line-height: 1.45;
+  font-size: var(--text-base);
+  line-height: 1.5;
   color: var(--text-primary);
 }
 
-.iosSteps li span {
-  color: var(--accent);
-  font-weight: 600;
+.iosSteps li > span {
+  color: var(--text-muted);
+  font-weight: var(--weight-semibold);
   margin-right: 6px;
 }
 
@@ -189,19 +192,19 @@
 .iosIconVisual {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 6px 12px;
   margin-top: 6px;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   width: fit-content;
 }
 
 .iosIconVisual svg {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .iosFooter {
@@ -209,25 +212,7 @@
   justify-content: flex-end;
 }
 
-.iosDoneBtn {
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding: 8px 20px;
-  background: var(--accent);
-  border: none;
-  color: #ffffff;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-.iosDoneBtn:hover {
-  background: var(--accent-hover);
-}
-
-/* Responsive adjustments */
+/* Compact: full-width sheet docked above the mobile tab bar. */
 @media (max-width: 600px) {
   .pwaPromptContainer {
     bottom: var(--mobile-nav-height, 0px);
@@ -239,6 +224,12 @@
     border-left: none;
     border-right: none;
     border-bottom: none;
-    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-2);
+  }
+
+  .dismissBtn,
+  .installBtn,
+  .iosDoneBtn {
+    min-height: 44px;
   }
 }

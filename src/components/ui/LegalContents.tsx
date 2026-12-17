@@ -88,7 +88,6 @@ export default function LegalContents({ sections }: LegalContentsProps) {
   return (
     <aside className={styles.contents} ref={sidebarRef}>
       <nav className={styles.desktopContents} aria-label="On this page" ref={desktopRef}>
-        <p className={styles.contentsTitle}>On this page</p>
         {contents}
         <a title="Return to the top of this document" className={styles.topLink} href="#legal-top">Back to top <span aria-hidden="true">↑</span></a>
       </nav>

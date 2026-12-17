@@ -12,7 +12,7 @@
 .screen {
     position: fixed;
     inset: 0;
-    z-index: 10000;
+    z-index: var(--z-modal);
     display: grid;
     place-items: center;
     padding: 24px;
@@ -55,17 +55,17 @@
     padding-left: 0.2em;
 }
 
-.tagline { margin-top: 6px; color: var(--text-muted); font-size: 14px; }
 .track { margin-top: 30px; height: 3px; overflow: hidden; border-radius: 3px; background: var(--border); }
-.fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width 240ms ease; }
+.fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width 400ms ease; }
 .message { margin-top: 12px; color: var(--text-secondary); font-size: 12px; }
 .slowConnection { margin-top: 24px; font-size: 12px; color: var(--text-muted); }
-.slowConnection button { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); color: var(--text-primary); font: inherit; cursor: pointer; }
-.slowConnection button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.slowConnection button { margin-top: 12px; min-height: 36px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-alt); color: var(--text-primary); font: inherit; cursor: pointer; }
+.slowConnection button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 
 .content { opacity: 0; pointer-events: none; }
 .content[data-revealed='true'] { opacity: 1; pointer-events: auto; transition: opacity 180ms ease; }
 
 @media (prefers-reduced-motion: reduce) {
     .fill, .content[data-revealed='true'] { transition: none; }
+    .eye { animation: none; }
 }

@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { LuPlus } from 'react-icons/lu';
+import { LuCircleHelp, LuPlus } from 'react-icons/lu';
 import styles from './PricingPage.module.css';
 
 export function FaqSection() {
     return (
         <section className={styles.faqSection} aria-labelledby="faq-title">
-            <div className={styles.sectionIntro}>
-                <h2 id="faq-title">A few things you might be wondering.</h2>
-                <p>Clear answers before you get started.</p>
+            <div className={styles.sectionHeading}>
+                <LuCircleHelp size={18} aria-hidden="true" />
+                <h2 id="faq-title" className={styles.sectionTitle}>FAQ</h2>
             </div>
             <div className={styles.faqList}>
                 <details className={styles.faqItem}>

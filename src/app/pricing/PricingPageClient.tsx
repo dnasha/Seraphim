@@ -3,10 +3,10 @@
  */
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { LuArrowRight, LuCheck, LuChevronDown, LuLockKeyhole, LuX } from 'react-icons/lu';
+import { LuCheck, LuChevronDown, LuLockKeyhole, LuX } from 'react-icons/lu';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserTier } from '@/hooks/useUserTier';
 import PublicPageHeader from '@/components/ui/PublicPageHeader';
@@ -185,6 +185,20 @@ export function PricingPageClient({
         setLoadingTier(null);
     }, [user, isGuest, authLoading, tierLoading, setShowAuthModal, returnTo, requestedFeature]);
 
+    function handlePlanPickerKey(event: ReactKeyboardEvent<HTMLDivElement>) {
+        const keys = SUBSCRIPTION_TIERS.map((tier) => tier.key);
+        const index = keys.indexOf(mobileTier);
+        let next: number;
+        if (event.key === 'ArrowRight') next = (index + 1) % keys.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + keys.length) % keys.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = keys.length - 1;
+        else return;
+        event.preventDefault();
+        setMobileTier(keys[next]);
+        document.getElementById(`plan-tab-${keys[next]}`)?.focus();
+    }
+
     function changeBilling(yearly: boolean) {
         setIsYearly(yearly);
         if (selectedTier && !selectedTier.isLifetime) {
@@ -196,15 +210,7 @@ export function PricingPageClient({
         <div className={styles.container}>
             <PublicPageHeader backHref={returnTo} backTitle="Return to the previous page" />
             <main className={styles.content}>
-                <section className={styles.hero} aria-labelledby="pricing-title">
-                    <span className={styles.eyebrow}>Plans & pricing</span>
-                    <h1 id="pricing-title">Follow the world.<br className={styles.mobileBreak} /> See the bigger picture.</h1>
-                    <p>Start free. Go deeper with more history, richer maps, and tools built for investigation.</p>
-                    <div className={styles.trialAssurance}>
-                        <span><LuCheck aria-hidden="true" /> Pro & Analyst: 14 days free</span>
-                        <span><LuCheck aria-hidden="true" /> Cancel anytime</span>
-                    </div>
-                </section>
+                <h1 className="visually-hidden">Pricing</h1>
 
                 {requestedFeature && recommendedTier && (
                     <div className={styles.contextualUpgrade}>
@@ -221,12 +227,17 @@ export function PricingPageClient({
                     <p className={styles.returnNotice} role="status">Your {selectedTier.name} selection is saved. Review the details below, then continue.</p>
                 )}
 
-                <div className={styles.billingControls}>
+                <div className={styles.billingBar}>
                     <div className={styles.billingToggle} role="group" aria-label="Billing period">
                         <button type="button" title="Show monthly plan prices" aria-pressed={!isYearly} onClick={() => changeBilling(false)} disabled={loadingTier !== null}>Monthly</button>
-                        <button type="button" title="Show yearly plan prices" aria-pressed={isYearly} onClick={() => changeBilling(true)} disabled={loadingTier !== null}>Yearly <span className={styles.saveBadge}>Save 17%</span></button>
+                        <button type="button" title="Show yearly plan prices" aria-pressed={isYearly} aria-describedby="yearly-saving" onClick={() => changeBilling(true)} disabled={loadingTier !== null}>Yearly</button>
                     </div>
-                    <p>All prices in USD. {isYearly ? 'Yearly plans are billed annually.' : 'Monthly plans are billed each month.'}</p>
+                    <span id="yearly-saving" className={styles.saveBadge}>Save 17% yearly</span>
+                    <ul className={styles.billingFacts}>
+                        <li><LuCheck aria-hidden="true" /> Pro &amp; Analyst: 14 days free</li>
+                        <li><LuCheck aria-hidden="true" /> Cancel anytime</li>
+                        <li>Prices in USD</li>
+                    </ul>
                 </div>
 
                 {errorMsg && (
@@ -236,9 +247,20 @@ export function PricingPageClient({
                     </div>
                 )}
 
-                <div className={styles.mobilePlanPicker} role="group" aria-label="Choose a plan">
+                <div className={styles.mobilePlanPicker} role="tablist" aria-label="Choose a plan" onKeyDown={handlePlanPickerKey}>
                     {SUBSCRIPTION_TIERS.map((tier) => (
-                        <button key={tier.key} type="button" title={`Show ${tier.name} plan`} aria-pressed={mobileTier === tier.key} aria-controls="subscription-plans" disabled={loadingTier !== null} onClick={() => setMobileTier(tier.key)}>
+                        <button
+                            key={tier.key}
+                            type="button"
+                            role="tab"
+                            id={`plan-tab-${tier.key}`}
+                            title={`Show ${tier.name} plan`}
+                            aria-selected={mobileTier === tier.key}
+                            aria-controls={`plan-${tier.key}`}
+                            tabIndex={mobileTier === tier.key ? 0 : -1}
+                            disabled={loadingTier !== null}
+                            onClick={() => setMobileTier(tier.key)}
+                        >
                             {tier.name}
                         </button>
                     ))}
@@ -262,10 +284,7 @@ export function PricingPageClient({
                     ))}
                 </div>
 
-                <div className={styles.checkoutReassurance}>
-                    <p><LuLockKeyhole aria-hidden="true" /> Secure checkout with <strong>Stripe</strong></p>
-                    <span>Card details stay with Stripe. Applicable taxes are shown at checkout.</span>
-                </div>
+                <p className={styles.checkoutReassurance}><LuLockKeyhole aria-hidden="true" /> Secure checkout with Stripe · Taxes shown at checkout</p>
 
                 <details className={styles.comparisonSection}>
                     <summary><span>Compare every feature</span><LuChevronDown aria-hidden="true" /></summary>
@@ -325,12 +344,8 @@ export function PricingPageClient({
 
                 <FaqSection />
 
-                <div className={styles.explorePrompt}>
-                    <p>Start with a little curiosity.</p>
-                    <Link href="/" title="Explore the live map">Explore the live map <LuArrowRight aria-hidden="true" /></Link>
-                </div>
                 <footer className={styles.footer}>
-                    <span>Seraphim · A clearer view of the world.</span>
+                    <span>© {new Date().getFullYear()} Seraphim</span>
                     <nav aria-label="Pricing page links"><Link href="/help" title="Get help">Help</Link><Link href="/terms" title="Read the Terms of Service">Terms</Link><Link href="/privacy" title="Read the Privacy Policy">Privacy</Link></nav>
                 </footer>
             </main>

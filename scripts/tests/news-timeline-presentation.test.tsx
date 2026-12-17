@@ -56,7 +56,7 @@ describe.each([
 it('keeps card activation separate from its article links', () => {
   const onCardClick = vi.fn();
   render(<EventCard item={baseItem} index={0} isSelected isExpanded onCardClick={onCardClick} userTier="pro" />);
-  const trigger = screen.getByRole('button', { name: 'Story' });
+  const trigger = screen.getByRole('button', { name: 'Collapse story: Story' });
   expect(trigger.tagName).toBe('BUTTON');
   fireEvent.click(trigger);
   expect(onCardClick).toHaveBeenCalledTimes(1);

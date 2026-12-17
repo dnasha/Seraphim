@@ -1,7 +1,12 @@
 /*
 FilterBar.module.css
-Styles for the filter bar, including source, category, and time range toggles,
-along with the custom date picker interface.
+Styles for the filter panel: labelled chip rows (category, time, sources,
+minimum reports, credibility) and the custom date picker.
+
+One chip language for every row:
+- inactive: outline on the surface, readable secondary text;
+- active: filled with the row's own vivid colour (--chip-fill, accent by
+  default) and white semibold text.
 */
 
 .filterBar {
@@ -13,31 +18,12 @@ along with the custom date picker interface.
   position: relative;
 }
 
-/* Disabled overlay for guest users */
-.filterBarDisabled {
-  opacity: 0.4;
-  user-select: none;
-}
-
-.filterBarDisabled [aria-disabled="true"] {
-  cursor: not-allowed;
-}
-
 .scrollableFilters {
-  padding: var(--space-md) var(--space-md);
+  padding: var(--space-md);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
   min-width: 0;
-}
-
-@media (max-width: 860px) {
-  .scrollableFilters {
-    max-height: 115px;
-    overflow-y: auto;
-    padding: var(--space-xs) var(--space-xs);
-    gap: var(--space-xs);
-  }
 }
 
 .filterSection {
@@ -49,100 +35,69 @@ along with the custom date picker interface.
 
 .filterLabel {
   font-family: var(--font-ui);
-  font-size: var(--text-xs);
+  font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
+  line-height: 1.3;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--tracking-caps);
   color: var(--text-muted);
 }
 
-/* Search */
-.searchInputContainer {
-  position: relative;
-}
-
-.searchIcon {
-  position: absolute;
-  left: var(--space-md);
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  color: var(--text-muted);
-}
-
-.searchInput {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-3xl);
-  font-size: var(--text-base);
-  width: 100%;
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  transition: border-color 0.15s;
-  user-select: none;
-}
-
-.searchInput:focus {
-
-  border-color: var(--accent);
-}
-
-/* Toggle rows */
-.sourceRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
+/* Desktop: rows wrap so no chip is ever cut mid-word. */
 .scrollWrapper {
-  overflow-x: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
-  -webkit-overflow-scrolling: touch;
   width: 100%;
   min-width: 0;
 }
 
-.scrollWrapper::-webkit-scrollbar {
-  display: none; /* Webkit/Chrome/Safari */
-}
-
-.sourceToggles,
-.categoryToggles {
+.chipRow {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: var(--space-xs);
-  width: max-content;
-  padding-bottom: var(--space-3xs);
 }
 
-.sourceToggle,
-.categoryToggle,
-.timeToggle {
+.chip {
+  --chip-border: color-mix(in srgb, var(--text-muted) 35%, var(--border));
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  height: var(--space-3xl); /* 32px */
-  padding: 0 var(--space-lg);
+  min-height: var(--space-3xl); /* 32px */
+  padding: 0 var(--space-md);
   border-radius: var(--radius-md);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+  line-height: 1.2;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--chip-border);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   white-space: nowrap;
   user-select: none;
   flex-shrink: 0;
 }
 
+.chipIcon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Row colour lives on the icon only. Light mode uses the 700 shades; dark mode the brighter pin shades. */
+.chipIconTinted {
+  display: inline-flex;
+  color: var(--chip-icon-light, currentColor);
+}
+
+:global([data-theme="dark"]) .chipIconTinted {
+  color: var(--chip-icon-dark, currentColor);
+}
+
 .sourceIcon {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
@@ -153,95 +108,76 @@ along with the custom date picker interface.
 }
 
 @media (hover: hover) {
-  .sourceToggle:hover,
-  .categoryToggle:hover,
-  .timeToggle:hover {
-    background: color-mix(in srgb, var(--btn-color) 15%, transparent);
-    transform: scale(1.05);
+  .chip:hover {
+    background: var(--surface-hover);
+    border-color: var(--text-muted);
+    color: var(--text-primary);
   }
 }
 
-.sourceToggle:focus,
-.categoryToggle:focus,
-.timeToggle:focus {
-
+.chip:active {
+  transform: translateY(1px);
 }
 
-.sourceToggle:active,
-.categoryToggle:active,
-.timeToggle:active {
-  transform: scale(0.95);
-  transition: none;
-}
-
-.sourceToggleActive,
-.timeToggleActive {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-
-/* Keep the selected volume text legible when the same control is also plan-gated. */
+.chipActive,
 .timeToggle.timeToggleActive {
-  color: #ffffff;
+  background: var(--chip-fill, var(--accent));
+  border-color: var(--chip-fill, var(--accent));
+  color: var(--chip-fill-fg, #ffffff);
+  font-weight: var(--weight-semibold);
+}
+
+/* On a filled chip the icon takes the text colour. */
+.chipActive .chipIconTinted,
+:global([data-theme="dark"]) .chipActive .chipIconTinted {
+  color: inherit;
 }
 
 @media (hover: hover) {
-  .sourceToggleActive:hover,
-  .timeToggleActive:hover {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-    transform: scale(1.05);
+  .chipActive:hover {
+    background: color-mix(in srgb, var(--chip-fill, var(--accent)) 88%, #000);
+    border-color: color-mix(in srgb, var(--chip-fill, var(--accent)) 88%, #000);
+    color: var(--chip-fill-fg, #ffffff);
   }
 }
 
-.sourceToggleActive:active,
-.timeToggleActive:active {
-  background: var(--accent-active);
-  border-color: var(--accent-active);
-  transform: scale(0.95);
-  transition: none;
-}
-
-.categoryToggleActive {
-  color: #ffffff;
-}
-
-.filterDivider {
-  width: 1px;
-  height: 16px;
-  background: var(--text-muted);
-  opacity: 0.4;
-  margin: 0 var(--space-xs);
-  align-self: center;
-}
-
-/* category icon SVG inside filter buttons */
-.categoryIconSvg {
-  display: inline-block;
-  flex-shrink: 0;
-  transition: fill 0.15s;
-}
-
-/* Responsive */
-@media (max-width: 860px) {
-  .filterBar {
+/* Compact / mobile: keep one scrolling row per filter, with an edge fade hint. */
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
+  .scrollableFilters {
     padding: var(--space-sm) var(--space-md);
-    gap: var(--space-xs);
-    flex-shrink: 0;
-    overflow-x: hidden;
+    gap: var(--space-sm);
   }
 
-  .filterSection {
-    gap: var(--space-3xs);
+  .scrollWrapper {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
 
-  .sourceToggle,
-  .categoryToggle,
-  .timeToggle {
-    height: var(--space-3xl);
-    padding: 0 var(--space-md);
-    font-size: var(--text-xs);
+  .scrollWrapper::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chipRow {
+    flex-wrap: nowrap;
+    width: max-content;
+    /* Vertical room for the enlarged hit area, and room to scroll the last chip past the fade. */
+    padding: var(--space-2xs) var(--space-3xl) var(--space-2xs) 0;
+  }
+
+  .chip {
+    min-height: 36px;
+    font-size: var(--text-sm);
+  }
+
+  /* 44px touch target without making every row taller. */
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: -4px -3px;
   }
 }
 
@@ -256,36 +192,37 @@ along with the custom date picker interface.
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 1000;
+  z-index: var(--z-popover);
   margin-top: var(--space-sm);
-  background: var(--surface-alt);
+  background: var(--surface);
   border: 1px solid var(--border);
   padding: var(--space-md);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-2);
   animation: slideDown 0.2s ease-out;
   min-width: 280px;
 }
 
 .closePickerBtn {
   position: absolute;
-  top: var(--space-sm);
-  right: var(--space-sm);
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+  width: 32px;
+  height: 32px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  padding: var(--space-2xs);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
-  transition: all 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 @media (hover: hover) {
   .closePickerBtn:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-hover);
     color: var(--text-primary);
   }
 }
@@ -314,8 +251,9 @@ along with the custom date picker interface.
 
 .dateInputGroup label {
   font-size: var(--text-2xs);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
   color: var(--text-muted);
 }
 
@@ -325,8 +263,8 @@ along with the custom date picker interface.
   color: var(--text-primary);
   font-size: var(--text-base);
   font-family: inherit;
-
   cursor: pointer;
+  min-height: 36px;
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-md);
   width: 100%;
@@ -336,12 +274,7 @@ along with the custom date picker interface.
   border-color: var(--accent);
 }
 
-.dateInput::-webkit-calendar-picker-indicator {
-  filter: invert(43%) sepia(80%) saturate(3665%) hue-rotate(221deg) brightness(98%) contrast(97%);
-  cursor: pointer;
-}
-
-@media (max-width: 860px) {
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
   .customDateContainer {
     position: fixed;
     top: 50%;
@@ -353,7 +286,20 @@ along with the custom date picker interface.
     max-width: 320px;
     min-width: 0;
     margin-top: 0;
+    z-index: var(--z-sheet);
     animation: fadeInScale 0.2s ease-out;
+  }
+
+  .closePickerBtn {
+    width: 44px;
+    height: 44px;
+    top: 0;
+    right: 0;
+  }
+
+  .dateInput {
+    min-height: 44px;
+    font-size: var(--text-md); /* Avoid iOS zoom on focus. */
   }
 }
 
@@ -366,111 +312,88 @@ along with the custom date picker interface.
 .resetBtn {
   background: var(--surface);
   border: 1px solid var(--border);
+  min-height: 32px;
   padding: var(--space-2xs) var(--space-md);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   border-radius: var(--radius-md);
   cursor: pointer;
   color: var(--text-secondary);
-  transition: all 0.15s;
-
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 @media (hover: hover) {
   .resetBtn:hover {
-    background: var(--surface);
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--accent-text);
   }
 }
 
 .resetBtn:active {
-  transform: scale(0.95);
+  transform: translateY(1px);
   border-color: var(--accent-active);
   background: var(--surface-alt);
 }
 
-/* Custom Volume Input Container */
+/* Custom minimum-reports input styled as a chip. */
 .customVolumeContainer {
+  --chip-border: color-mix(in srgb, var(--text-muted) 35%, var(--border));
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  height: var(--space-3xl);
-  padding: 0 var(--space-md);
+  min-height: var(--space-3xl);
+  padding: 0 var(--space-sm) 0 var(--space-md);
   border-radius: var(--radius-md);
   background: var(--surface);
-  border: 1px solid var(--border);
-  transition: all 0.15s ease;
-  user-select: none;
+  border: 1px solid var(--chip-border);
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   flex-shrink: 0;
 }
 
 .customVolumeContainerActive {
-  border-color: var(--accent);
   background: var(--accent);
-}
-
-.customVolumeLabel {
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--text-secondary);
-}
-
-.customVolumeContainerActive .customVolumeLabel {
+  border-color: var(--accent);
   color: #ffffff;
-  font-weight: var(--weight-semibold);
 }
 
 .customVolumeInput {
-  background: var(--surface-alt);
+  background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  width: 44px;
-  height: 22px;
+  width: 48px;
+  height: 24px;
   border-radius: var(--radius-sm);
-
   text-align: center;
-  transition: all 0.15s;
+  transition: border-color 0.15s;
+}
+
+.customVolumeInput::placeholder {
+  color: var(--text-muted);
 }
 
 .customVolumeInput:focus {
   border-color: var(--accent);
-  background: var(--surface);
-}
-
-.customVolumeContainerActive .customVolumeInput {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-}
-
-.customVolumeContainerActive .customVolumeInput:focus {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: #ffffff;
-}
-
-.customVolumeContainerActive .customVolumeInput::placeholder {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-/* Credibility Toggle Active style */
-.credibilityToggleActive {
-  font-weight: var(--weight-semibold);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transform: scale(1.02);
 }
 
 @media (hover: hover) {
   .customVolumeContainer:hover {
-    border-color: var(--accent);
-    transform: scale(1.03);
+    border-color: var(--text-muted);
   }
   .customVolumeContainerActive:hover {
-    background: var(--accent-hover);
     border-color: var(--accent-hover);
-    transform: scale(1.03);
+  }
+}
+
+@media (width < 768px), (width < 1024px) and (max-height: 500px) {
+  .customVolumeContainer {
+    min-height: 36px;
+  }
+
+  .customVolumeInput {
+    height: 28px;
+    font-size: var(--text-md); /* Avoid iOS zoom on focus. */
   }
 }

@@ -3,9 +3,17 @@
 /**
  * CookieConsent component provides a minimalist popup for GDPR and CCPA compliance.
  * It manages consent state via localStorage and handles hydration to prevent SSR mismatches.
+ *
+ * Visibility is broadcast on `${PRIVACY_CONSENT_EVENT}:banner` (detail: boolean)
+ * so other bottom-docked prompts (PWA install) can wait until it is resolved.
+ *
+ * Dismissing the banner (close button, tapping elsewhere, Escape) records the
+ * privacy-preserving choice, "Decline".
  */
 
-import React, { useState, useEffect, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import { LuX } from 'react-icons/lu';
 import { useAuthModalState } from '@/hooks/useAuthModalState';
 import {
     getPrivacyConsent,
@@ -14,13 +22,24 @@ import {
 } from '@/lib/privacyConsent';
 import styles from './CookieConsent.module.css';
 
+export const PRIVACY_BANNER_EVENT = `${PRIVACY_CONSENT_EVENT}:banner`;
+
+function readConsentSafely() {
+    try {
+        return getPrivacyConsent();
+    } catch {
+        return null;
+    }
+}
+
 const CookieConsent: React.FC = () => {
     const [showAuthModal] = useAuthModalState();
     const [isVisible, setIsVisible] = useState(false);
+    const containerRef = useRef<HTMLDivElement>(null);
 
     /**
-     * useSyncExternalStore acts as a hydration guard. 
-     * It ensures the component only renders on the client to avoid SSR flickering 
+     * useSyncExternalStore acts as a hydration guard.
+     * It ensures the component only renders on the client to avoid SSR flickering
      * or mismatch between server-side HTML and client-side state.
      */
     const mounted = useSyncExternalStore(
@@ -32,10 +51,10 @@ const CookieConsent: React.FC = () => {
     useEffect(() => {
         if (!mounted || showAuthModal) return;
 
-        const consent = getPrivacyConsent();
+        const consent = readConsentSafely();
         if (consent) return;
 
-        // Delayed entry for a smoother, premium feel
+        // Delayed entry so the banner doesn't compete with first paint.
         const timer = setTimeout(() => setIsVisible(true), 2000);
         return () => clearTimeout(timer);
     }, [mounted, showAuthModal]);
@@ -45,6 +64,11 @@ const CookieConsent: React.FC = () => {
         window.addEventListener(`${PRIVACY_CONSENT_EVENT}:open`, open);
         return () => window.removeEventListener(`${PRIVACY_CONSENT_EVENT}:open`, open);
     }, []);
+
+    useEffect(() => {
+        if (!mounted) return;
+        window.dispatchEvent(new CustomEvent(PRIVACY_BANNER_EVENT, { detail: isVisible }));
+    }, [mounted, isVisible]);
 
     const handleAccept = () => {
         setPrivacyConsent('accepted');
@@ -56,33 +80,75 @@ const CookieConsent: React.FC = () => {
         setIsVisible(false);
     };
 
+    // Tapping anywhere outside the banner, or Escape, declines optional cookies.
+    useEffect(() => {
+        if (!isVisible) return;
+        const dismiss = () => {
+            setPrivacyConsent('essential');
+            setIsVisible(false);
+        };
+        const onPointerDown = (event: PointerEvent) => {
+            if (containerRef.current?.contains(event.target as Node)) return;
+            dismiss();
+        };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') dismiss();
+        };
+        document.addEventListener('pointerdown', onPointerDown, true);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown, true);
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [isVisible]);
+
     if (!mounted || !isVisible) return null;
 
     return (
-        <div className={styles.container} role="alert" aria-live="polite">
-            <div className={styles.content}>
-                <h3 className={styles.title}>Privacy & Cookies</h3>
-                <p className={styles.description}>
-                    Seraphim uses essential browser storage to function. With your permission, we also collect optional performance and product-usage metrics to improve your experience.
-                </p>
-            </div>
+        <div
+            ref={containerRef}
+            className={styles.container}
+            role="region"
+            aria-label="Privacy and cookies"
+        >
+            <p className={styles.description}>
+                We use cookies to improve your experience.{' '}
+                <Link
+                    href="/privacy#cookies-and-local-storage"
+                    className={styles.policyLink}
+                    prefetch={false}
+                    title="Read how Seraphim uses cookies"
+                >
+                    Learn more
+                </Link>
+            </p>
             <div className={styles.actions}>
-                <button 
-                    className={styles.declineBtn} 
+                <button
+                    type="button"
+                    className={styles.declineBtn}
                     onClick={handleDecline}
-                    title="Use essential storage only and decline optional metrics"
+                    title="Decline optional cookies"
                 >
-                    Essential Only
+                    Decline
                 </button>
-                <button 
-                    className={styles.acceptBtn} 
+                <button
+                    type="button"
+                    className={styles.acceptBtn}
                     onClick={handleAccept}
-                    aria-label="Allow optional performance and product-usage metrics"
-                    title="Allow optional performance and product-usage metrics"
+                    title="Accept cookies"
                 >
-                    Allow Optional Metrics
+                    Accept
                 </button>
             </div>
+            <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={handleDecline}
+                aria-label="Close and decline optional cookies"
+                title="Close"
+            >
+                <LuX aria-hidden="true" />
+            </button>
         </div>
     );
 };

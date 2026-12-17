@@ -9,7 +9,7 @@ Styles for the main application shell, content area, and top-level action button
   flex-direction: column;
   height: 100vh; /* fallback */
   height: 100dvh;
-  width: 100vw;
+  width: 100%;
   overflow: hidden;
   position: relative;
 }
@@ -33,20 +33,11 @@ Styles for the main application shell, content area, and top-level action button
   overflow: hidden;
 }
 
-.topActions {
-  position: absolute;
-  top: var(--space-sm);
-  right: 62px;
-  z-index: 1000;
-  display: flex;
-  gap: var(--space-xs);
-}
-
 .floatingActions {
   position: absolute;
   top: max(var(--space-sm), env(safe-area-inset-top));
   left: max(var(--space-sm), env(safe-area-inset-left));
-  z-index: 1000;
+  z-index: var(--z-control);
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -59,23 +50,27 @@ Styles for the main application shell, content area, and top-level action button
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-primary);
-  box-shadow: var(--shadow-button);
+  box-shadow: var(--shadow-1);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, transform 0.15s;
+  transition: background-color 0.15s;
+}
+
+.sidebarExpandBtn svg {
+  width: 22px;
+  height: 22px;
 }
 
 @media (hover: hover) {
   .sidebarExpandBtn:hover {
     background: var(--surface-hover);
-    transform: scale(1.05);
   }
 }
 
-.sidebarExpandBtn:focus {
-  outline: none;
+.sidebarExpandBtn:active {
+  transform: translateY(1px);
 }
 
 .mobileNavigation {
@@ -105,7 +100,6 @@ Styles for the main application shell, content area, and top-level action button
     pointer-events: none;
   }
 
-  .topActions,
   .floatingActions {
     display: none;
   }
@@ -119,7 +113,7 @@ Styles for the main application shell, content area, and top-level action button
     gap: 8px;
     border-top: 1px solid var(--border);
     background: var(--surface);
-    z-index: 1001;
+    z-index: var(--z-popover);
   }
 
   .mobileNavigation button {
@@ -135,19 +129,19 @@ Styles for the main application shell, content area, and top-level action button
     background: transparent;
     color: var(--text-muted);
     font-family: var(--font-ui);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
     touch-action: manipulation;
   }
 
   .mobileNavigation button[aria-pressed='true'] {
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    color: var(--accent-text);
+    background: var(--accent-tint);
   }
 
   .mobileNavigation button:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-text);
     outline-offset: -2px;
   }
 

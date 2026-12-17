@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useCallback, useRef } from "react";
+import { isCompactViewport } from "./mapPanels";
 import type * as maplibregl from "maplibre-gl";
 import { NewsItem } from "@/lib/core/types";
 import { matchesNewsId } from "@/lib/utils/ranking";
@@ -133,10 +134,9 @@ export function useMapCamera({
       800;
     const popupElement = popupRef.current?.getElement?.();
     const measuredPopupHeight = popupElement?.getBoundingClientRect().height || 0;
+    // Matches the compact layout query, where the popup becomes a bottom sheet.
     const isMobile =
-      typeof window !== "undefined" && (
-        window.innerWidth <= 860 || (window.innerWidth <= 1023 && window.innerHeight <= 500)
-      );
+      typeof window !== "undefined" && isCompactViewport(window.innerWidth, window.innerHeight);
     const viewportHeight = typeof window !== "undefined" ? window.innerHeight : containerHeight;
     // Match the popup's CSS height limits, including its border and desktop tip.
     const maximumPopupHeight = isMobile
@@ -183,7 +183,7 @@ export function useMapCamera({
     
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const isMobile = width <= 860;
+    const isMobile = isCompactViewport(width, height);
     
     // Account for the fixed 400px sidebar on desktop.
     const mapWidth = isMobile ? width : width - 400;

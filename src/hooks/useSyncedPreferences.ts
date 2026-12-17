@@ -14,6 +14,19 @@ const ALLOWED_TIME_RANGES = new Set(['1d', '3d', '1w', '1m', 'custom']);
 const ALLOWED_MAP_STYLES = new Set(['standard', 'dark', 'black', 'light', 'satellite', 'topographic']);
 const ALLOWED_OVERLAYS = new Set(['usgs', 'noaa', 'eonet', 'fires', 'radiation', 'aqi', 'flights', 'iss']);
 
+/**
+ * Animated effects default to off for people who ask their OS to reduce
+ * motion. SSR-safe: the server (and non-browser tests) assume motion is fine.
+ */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
 export interface SyncedPreferences extends PwaDismissal {
   version: 1;
   sources: string[];
@@ -44,7 +57,7 @@ export const DEFAULT_SYNCED_PREFERENCES: SyncedPreferences = {
   customStartDate: '',
   customEndDate: '',
   sortMode: 'hot',
-  animatedEffects: true,
+  animatedEffects: !prefersReducedMotion(),
   sidebarOpen: true,
   theme: 'light',
   mapStyle: 'standard',
@@ -94,7 +107,7 @@ export function sanitizeSyncedPreferences(value: unknown): SyncedPreferences {
     customStartDate: validDateTime(raw.customStartDate),
     customEndDate: validDateTime(raw.customEndDate),
     sortMode: raw.sortMode === 'new' ? 'new' : 'hot',
-    animatedEffects: raw.animatedEffects !== false,
+    animatedEffects: typeof raw.animatedEffects === 'boolean' ? raw.animatedEffects : !prefersReducedMotion(),
     sidebarOpen: raw.sidebarOpen !== false,
     theme: raw.theme === 'dark' ? 'dark' : 'light',
     mapStyle: typeof raw.mapStyle === 'string' && ALLOWED_MAP_STYLES.has(raw.mapStyle) ? raw.mapStyle : 'standard',
